@@ -1,0 +1,32 @@
+{
+  "distance": 7,
+  "p": 0.05,
+  "syndrome_len": 48,
+  "train_shots": 60000,
+  "test_shots": 20000,
+  "realtime_budget_us": 1.0,
+  "decoders": [
+    {
+      "decoder": "MWPM",
+      "logical_error_rate": 0.01395,
+      "latency_us_per_shot": 1.886
+    },
+    {
+      "decoder": "neural (MLP)",
+      "logical_error_rate": 0.1044,
+      "latency_us_per_shot": 0.967
+    },
+    {
+      "decoder": "lookup",
+      "logical_error_rate": 0.2422,
+      "latency_us_per_shot": 1.413,
+      "table_size": 58738
+    },
+    {
+      "decoder": "hybrid",
+      "logical_error_rate": 0.0242,
+      "latency_us_per_shot": 1.967,
+      "escalation_rate": 0.3377
+    }
+  ]
+}

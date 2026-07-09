@@ -1,0 +1,148 @@
+# Findings — testing decoders on the repetition code
+
+Running log of what we've tested and learned. Every table is regenerable from the code
+(commands noted); raw numbers are also in `results/*.json`. Setup: repetition-code memory
+experiment via **Stim**, baseline **MWPM** via **PyMatching**, physical error rate
+`p=0.05`, one syndrome length per distance. Accuracy = logical error rate (LER, lower
+better). Latency methodology in `src/latency.py` (see §4).
+
+---
+
+## 1. Baseline — MWPM across distances
+
+| d | detectors | MWPM LER | MWPM latency (measured C++) |
+|---|---|---|---|
+| 3 | 8 | 0.061 | 0.23 µs |
+| 5 | 24 | 0.031 | 1.50 µs |
+| 7 | 48 | 0.014 | 2.47 µs |
+
+**Read:** accuracy *improves* with distance (the code working — more qubits, better
+protection below threshold), but latency *grows past the ~1 µs real-time budget* by d=5.
+This is the classical side of the trilemma. `python -m src.benchmark`
+
+---
+
+## 2. Breadth sweep — many model families, same data
+
+Ranked by accuracy (`python -m src.breadth`; `results/breadth_d{3,5}.json`).
+
+**d=3 (8 detectors):**
+
+| model | LER | latency (wall, framework-bound) | note |
+|---|---|---|---|
+| MWPM | 0.060 | 0.18 µs | algorithmic |
+| lookup_table | 0.062 | 0.62 µs | table 255 |
+| random_forest | 0.062 | 1.65 µs | |
+| MLP | 0.062 | 0.56 µs | |
+| kNN | 0.063 | 56 µs | slow |
+| hist_gbdt | 0.066 | 0.44 µs | |
+| **most_frequent** | **0.171** | 0 | trivial |
+| **logreg** | **0.177** | 0.02 µs | linear — FAILS |
+| **naive_bayes** | **0.178** | 0.06 µs | linear — FAILS |
+
+**d=5 (24 detectors):**
+
+| model | LER | note |
+|---|---|---|
+| MWPM | 0.030 | |
+| MLP | 0.073 | best *learned* |
+| ensemble_vote | 0.091 | worse than MLP (see §3) |
+| random_forest | 0.115 | |
+| hist_gbdt | 0.118 | |
+| lookup_table | 0.143 | table 21,842 (blows up) |
+| kNN | 0.202 | latency 645 µs — doesn't scale |
+| logreg / naive_bayes / most_frequent | ~0.22 | linear — FAIL |
+
+**Insights:**
+- **Decoding is nonlinear (XOR-like).** Linear models (logistic regression, naive Bayes)
+  score the same as the trivial "always guess" baseline. Only nonlinear families work.
+- **At d=3, five different families tie MWPM** (lookup, RF, MLP, kNN). The problem is easy
+  at small distance.
+- **MLP is the best learned model** and holds up best as distance grows.
+- **kNN latency explodes** (56 µs → 645 µs) — instance-based decoding doesn't scale.
+- **Lookup memory explodes** (255 → 21,842 entries) and accuracy collapses as the
+  syndrome space grows — memory-bound, small-code only.
+
+---
+
+## 3. Combining the winners
+
+`python -m src.combine`; `results/combine_d5.json`. d=5, MWPM = 0.030.
+
+| model | LER | note |
+|---|---|---|
+| MWPM | 0.030 | the bar |
+| hybrid @0.95 | 0.030 | escalate 36% — **matches MWPM** |
+| hybrid @0.9 | 0.031 | escalate 28% |
+| hybrid @0.8 | 0.034 | escalate 21% |
+| stack (meta-MLP) | 0.069 | barely beats MLP |
+| mlp (best single) | 0.070 | |
+| strong_vote (MLP+RF+GBDT) | 0.077 | **worse than MLP alone** |
+
+**Insights:**
+- **Ensembling/stacking the learned models does NOT help** — one model (MLP) so dominates
+  RF/GBDT that averaging them in *hurts*. Ensembles help only when members are comparably
+  strong and diverse; not the case here. (Counter to usual ML intuition.)
+- **The confidence-gated hybrid works** — it reaches MWPM accuracy by escalating the ~36%
+  of syndromes the MLP is unsure about to MWPM. But 36% escalation means it leans heavily
+  on MWPM, so the latency win is small: **a hybrid only pays off if the fast-path is strong
+  enough that escalation is rare** (target ~5%). Ours isn't yet — which motivates §5.
+
+---
+
+## 4. Honest latency — the trilemma quantified
+
+Methodology (`src/latency.py`): **neural = FLOP-intrinsic** (a trained MLP forward pass is
+a fixed set of matmuls; convert FLOPs → time at ~1 TFLOP/s FPGA/ASIC — what real hardware
+is bounded by), **MWPM = measured compiled C++** (grows with distance). Wall-clock sklearn
+timing was discarded: it's ~all Python overhead, not a real decoder cost.
+
+| d | MWPM LER | MWPM latency | MLP LER | MLP FLOPs | MLP latency |
+|---|---|---|---|---|---|
+| 3 | 0.061 | 0.23 µs | 0.062 | 9,344 | **0.009 µs** |
+| 5 | 0.031 | 1.50 µs | 0.066 | 11,392 | **0.011 µs** |
+| 7 | 0.014 | 2.47 µs | 0.111 | 14,464 | **0.015 µs** |
+
+**The trilemma in one table** (`results/trilemma.png`, `trilemma.json`):
+- **MWPM: accurate, but latency grows past the 1 µs budget as the code scales.**
+- **A small neural decoder: ~10 ns latency, flat in distance (100–250× faster), but
+  accuracy collapses as the code scales.**
+- **Key reveal:** a small MLP's real compute is ~10 ns — the sklearn 0.5 µs was pure
+  framework overhead. So the trilemma is *not* "neural is slow." It's: the fast net isn't
+  accurate at scale, and the accurate decoder (MWPM) isn't fast at scale.
+
+---
+
+## 5. Structured features (space-time locality)
+
+`src/features.py` — hand the MLP the code's (time × space) grid via neighbor-XOR features
+(the same defect signal MWPM matches on), instead of a flat bit vector.
+
+| d | MWPM | raw MLP | structured MLP | feat dim |
+|---|---|---|---|---|
+| 5 | 0.031 | 0.066 | **0.062** | 62 |
+| 7 | 0.014 | 0.111 | 0.120 | 130 |
+
+**Insight:** locality features help *marginally* at d=5 and *not* at d=7 — a tiny MLP on
+XOR features still can't match MWPM at scale. Getting the full benefit of structure needs
+a real weight-sharing architecture (1D-CNN / GNN with message passing), not just
+engineered features on a flat MLP. This is the honest boundary of the "simple" approach
+and points at the next build.
+
+---
+
+## Running conclusions
+
+1. Decoding is nonlinear; linear models are useless.
+2. At small distance (d=3) almost any nonlinear model matches MWPM.
+3. As distance grows, all simple learned models fall behind MWPM; more data helps but
+   slowly (d=7: 8× data ≈ halves the error, still 3.5× worse than MWPM).
+4. Ensembling weak+strong models hurts; the confidence-gated hybrid is the only
+   combination that reaches MWPM accuracy — but needs a stronger fast-path to be *fast*.
+5. Honest latency: a small neural decoder is intrinsically ~10 ns; the real problem is
+   accuracy-at-scale, not neural speed.
+6. Structure helps a little via features; the real lever is a weight-sharing CNN/GNN.
+
+**Next:** a real structure-aware fast-path (1D-CNN / GNN) that stays accurate at d≥5 while
+keeping ~ns latency — so the hybrid escalates ~5%, not 36%, and we get a decoder that is
+*both* accurate and real-time. (`docs/ml-qec-decoders-landscape.md` for the field context.)

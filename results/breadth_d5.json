@@ -1,0 +1,79 @@
+{
+  "distance": 5,
+  "p": 0.05,
+  "syndrome_len": 24,
+  "train_shots": 40000,
+  "test_shots": 15000,
+  "models": [
+    {
+      "model": "MWPM",
+      "logical_error_rate": 0.0302,
+      "latency_us": 0.999,
+      "fit_s": 0.0,
+      "note": "algorithmic"
+    },
+    {
+      "model": "mlp",
+      "logical_error_rate": 0.07313,
+      "latency_us": 0.674,
+      "fit_s": 7.0,
+      "note": ""
+    },
+    {
+      "model": "ensemble_vote",
+      "logical_error_rate": 0.09147,
+      "latency_us": 12.079,
+      "fit_s": null,
+      "note": "logreg+random_forest+hist_gbdt+mlp"
+    },
+    {
+      "model": "random_forest",
+      "logical_error_rate": 0.11487,
+      "latency_us": 3.103,
+      "fit_s": 0.4,
+      "note": ""
+    },
+    {
+      "model": "hist_gbdt",
+      "logical_error_rate": 0.1182,
+      "latency_us": 0.662,
+      "fit_s": 0.3,
+      "note": ""
+    },
+    {
+      "model": "lookup_table",
+      "logical_error_rate": 0.14327,
+      "latency_us": 0.718,
+      "fit_s": 0.0,
+      "note": "table 21842"
+    },
+    {
+      "model": "knn",
+      "logical_error_rate": 0.20247,
+      "latency_us": 645.06,
+      "fit_s": 0.0,
+      "note": ""
+    },
+    {
+      "model": "most_frequent",
+      "logical_error_rate": 0.21727,
+      "latency_us": 0.0,
+      "fit_s": 0.0,
+      "note": "trivial"
+    },
+    {
+      "model": "logreg",
+      "logical_error_rate": 0.21793,
+      "latency_us": 0.026,
+      "fit_s": 0.2,
+      "note": ""
+    },
+    {
+      "model": "naive_bayes",
+      "logical_error_rate": 0.22873,
+      "latency_us": 0.302,
+      "fit_s": 0.0,
+      "note": ""
+    }
+  ]
+}

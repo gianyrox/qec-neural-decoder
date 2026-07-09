@@ -1,0 +1,59 @@
+"""The repetition code as a noisy memory experiment, built with Stim.
+
+WHAT THE REPETITION CODE IS
+---------------------------
+The simplest quantum error-correcting code. Encode one logical bit across `d` data
+qubits (all |0> or all |1>). Between the data qubits sit `d-1` parity-check qubits;
+each checks whether its two neighbours agree. A single bit-flip on one data qubit
+makes its two adjacent checks fire — that pattern of fired checks is the SYNDROME.
+The decoder's job: from the syndrome, infer which qubits flipped and undo it, without
+ever measuring the data (which would destroy the logical state).
+
+We run it as a `d`-round MEMORY experiment: prepare the logical state, measure the
+parity checks `rounds` times (so measurements are themselves noisy), then read out.
+Stim compiles this into a circuit and, crucially, gives us the DETECTOR ERROR MODEL —
+the graph of which noise events flip which detectors — which is what both the MWPM
+baseline and the neural decoder consume.
+
+This file is a thin, documented wrapper around `stim.Circuit.generated` so the rest of
+the project treats "the code" as a single configurable object.
+"""
+from __future__ import annotations
+import stim
+
+
+def build_repetition_code(distance: int = 5, rounds: int | None = None,
+                          p: float = 0.05) -> stim.Circuit:
+    """Build a distance-`distance` repetition-code memory experiment.
+
+    Parameters
+    ----------
+    distance : number of data qubits = code distance d. Corrects up to (d-1)/2 flips.
+    rounds   : number of noisy syndrome-measurement rounds (default: distance).
+    p        : a single physical error rate applied to gates, resets, and measurements
+               (one knob so the threshold sweep is clean).
+    """
+    if rounds is None:
+        rounds = distance
+    return stim.Circuit.generated(
+        "repetition_code:memory",
+        rounds=rounds,
+        distance=distance,
+        before_round_data_depolarization=p,
+        before_measure_flip_probability=p,
+        after_reset_flip_probability=p,
+    )
+
+
+def detector_error_model(circuit: stim.Circuit) -> stim.DetectorErrorModel:
+    """The decode graph: which noise mechanisms flip which detectors + observables.
+    `decompose_errors=True` splits hyed­ges into matchable edges so MWPM can use it."""
+    return circuit.detector_error_model(decompose_errors=True)
+
+
+def shape(circuit: stim.Circuit) -> dict:
+    """Handy dimensions of the decoding problem for a given circuit."""
+    return {
+        "num_detectors": circuit.num_detectors,      # syndrome length (NN input size)
+        "num_observables": circuit.num_observables,  # logical bits to predict
+    }

@@ -1,0 +1,49 @@
+{
+  "distance": 5,
+  "p": 0.05,
+  "syndrome_len": 24,
+  "models": [
+    {
+      "model": "MWPM",
+      "logical_error_rate": 0.0302,
+      "latency_us": 1.112,
+      "note": "algorithmic"
+    },
+    {
+      "model": "hybrid@0.95",
+      "logical_error_rate": 0.0304,
+      "latency_us": 1.323,
+      "note": "escalate 35.9%"
+    },
+    {
+      "model": "hybrid@0.9",
+      "logical_error_rate": 0.03133,
+      "latency_us": 1.161,
+      "note": "escalate 28.3%"
+    },
+    {
+      "model": "hybrid@0.8",
+      "logical_error_rate": 0.03393,
+      "latency_us": 1.303,
+      "note": "escalate 20.7%"
+    },
+    {
+      "model": "stack (meta-MLP)",
+      "logical_error_rate": 0.0688,
+      "latency_us": 8.47,
+      "note": "learns whom to trust"
+    },
+    {
+      "model": "mlp (best single)",
+      "logical_error_rate": 0.0702,
+      "latency_us": 0.538,
+      "note": ""
+    },
+    {
+      "model": "strong_vote",
+      "logical_error_rate": 0.0774,
+      "latency_us": 7.586,
+      "note": "MLP+RF+GBDT"
+    }
+  ]
+}
