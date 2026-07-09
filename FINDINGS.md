@@ -131,6 +131,34 @@ and points at the next build.
 
 ---
 
+## 6. Convolutional decoder (weight-sharing structure)
+
+`src/cnn.py` (PyTorch). A conv shares one local defect filter across the whole grid —
+the prior MWPM has by construction — instead of the MLP relearning it per position.
+
+**Architecture lesson (an honest failure first):** the first CNN used global average
+pooling and did *worse* than the MLP (0.109 @ d=5). Averaging destroys the **parity** of
+the defect pattern that determines the logical flip. Replacing the pool with a **flatten**
+readout (keep every position) fixed it.
+
+| d | MWPM | MLP (raw) | CNN (flatten) | CNN params | CNN latency (FLOP) |
+|---|---|---|---|---|---|
+| 5 | 0.031 | 0.066 | **0.064** | 54k | 0.33 µs |
+| 7 | 0.014 | 0.111 | **0.088** | 103k | 0.65 µs |
+
+**Insights:**
+- The CNN **beats the MLP at every distance** — the structure prior genuinely helps, and
+  it is now the best *learned* decoder.
+- It stays **under the 1 µs budget** (0.65 µs @ d=7 vs MWPM 2.47 µs) — accurate-ish AND
+  fast, the trilemma's sweet spot, but…
+- …it **still does not match MWPM** at scale (0.088 vs 0.014 @ d=7). A simple 2D-CNN closes
+  part of the gap; matching/beating MWPM on this code needs the heavier architectures the
+  field uses (temporal GNNs, recurrent transformers à la AlphaQubit) — consistent with the
+  landscape doc.
+- **Global pooling is wrong for decoding** — it destroys the parity. Keep spatial positions.
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
