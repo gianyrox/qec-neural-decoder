@@ -1,0 +1,51 @@
+{
+  "distance": 7,
+  "p": 0.05,
+  "budget_us": 1.0,
+  "mwpm": {
+    "ler": 0.01395,
+    "latency_us": 1.7237
+  },
+  "cnn_alone": {
+    "ler": 0.08825,
+    "latency_us": 0.6529
+  },
+  "hybrid_sweep": [
+    {
+      "threshold": 0.6,
+      "logical_error_rate": 0.0457,
+      "escalation": 0.1216,
+      "honest_latency_us": 0.8625
+    },
+    {
+      "threshold": 0.7,
+      "logical_error_rate": 0.0388,
+      "escalation": 0.1545,
+      "honest_latency_us": 0.9192
+    },
+    {
+      "threshold": 0.8,
+      "logical_error_rate": 0.03195,
+      "escalation": 0.1998,
+      "honest_latency_us": 0.9972
+    },
+    {
+      "threshold": 0.9,
+      "logical_error_rate": 0.02205,
+      "escalation": 0.3846,
+      "honest_latency_us": 1.3158
+    },
+    {
+      "threshold": 0.95,
+      "logical_error_rate": 0.0203,
+      "escalation": 0.4167,
+      "honest_latency_us": 1.3712
+    },
+    {
+      "threshold": 0.99,
+      "logical_error_rate": 0.01605,
+      "escalation": 0.4705,
+      "honest_latency_us": 1.4639
+    }
+  ]
+}

@@ -159,6 +159,32 @@ readout (keep every position) fixed it.
 
 ---
 
+## 7. The headline — CNN-hybrid navigates the trilemma
+
+`src/hybrid_frontier.py`; `results/hybrid_frontier.png`, `hybrid_frontier.json`.
+Fast CNN on every syndrome, escalate only low-confidence ones to MWPM. Honest per-shot
+latency = CNN cost (always) + escalation × MWPM cost. d=7, p=0.05.
+
+Reference: **MWPM** 0.014 @ 1.72 µs (over budget) · **CNN alone** 0.088 @ 0.65 µs.
+
+| threshold | LER | escalate | honest latency | ≤ 1 µs? |
+|---|---|---|---|---|
+| 0.6 | 0.046 | 12% | 0.86 µs | ✅ |
+| 0.7 | 0.039 | 15% | 0.92 µs | ✅ |
+| **0.8** | **0.032** | **20%** | **0.997 µs** | ✅ |
+| 0.9 | 0.022 | 39% | 1.32 µs | |
+| 0.99 | 0.016 | 47% | 1.46 µs | |
+
+**The result:** there is a **real operating point (threshold 0.8): logical error 0.032 at
+0.997 µs — inside the real-time budget** — 2.8× more accurate than the fast CNN alone,
+by sending MWPM only the 20% of syndromes the CNN is unsure about. Turning the threshold
+up walks toward MWPM's accuracy (0.016 @ 0.99) at the cost of latency. **The hybrid lets
+you choose your point on the accuracy/latency frontier**, and — because the CNN fast-path
+is stronger than the earlier MLP (which needed 36% escalation just to match MWPM) — there
+is a genuine accurate-and-real-time point. That is the trilemma navigated.
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
