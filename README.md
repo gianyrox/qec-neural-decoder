@@ -1,0 +1,115 @@
+# Neural decoders for quantum error correction — navigating the trilemma
+
+**Can a machine-learned decoder be accurate *and* fast enough for real-time quantum error correction?** A QEC decoder has to turn each round of syndrome measurements into a correction inside the **~1 µs** the hardware takes to produce the next round — fall behind and the syndrome backlog grows without bound (Terhal's backlog problem). The exact algorithm (minimum-weight perfect matching, MWPM) is accurate but its latency grows past the budget as the code scales. This project builds a ladder of learned decoders, measures them against MWPM with an **honest latency methodology**, and finds a decoder that is both accurate and inside the real-time budget.
+
+*Python · Stim · PyMatching · PyTorch · scikit-learn. Repetition code and the rotated surface code. No hardware-hype — see [Honest limits](#honest-limits).*
+
+---
+
+## The result
+
+On the repetition code at distance 7 (`p=0.05`), a **confidence-gated ConvGRU-hybrid** — a small conv+recurrent net decodes every syndrome, and only the ones it is unsure about escalate to MWPM:
+
+![The decoder trilemma: MWPM is accurate but over the 1µs budget; the ConvGRU-hybrid traces a frontier with a point inside the budget.](results/hybrid_frontier_repetition_convgru.png)
+
+**Logical error 0.019 at 0.88 µs — inside the ~1 µs real-time budget** — approaching MWPM's 0.014 while MWPM itself needs 1.77 µs (over budget). The fast net handles ~79% of syndromes; only the hard ~21% pay MWPM's cost.
+
+| what | result |
+|---|---|
+| MWPM baseline (rep d=7) | LER 0.014 @ **1.77 µs** (over the 1 µs budget) |
+| Best single learned decoder (ConvGRU) | LER 0.065 @ **0.50 µs** (under budget) |
+| **ConvGRU-hybrid (headline)** | **LER 0.019 @ 0.88 µs — under budget, 1.7× better than a CNN-hybrid** |
+| Generalizes to the **surface code** (2D) | same pipeline, one line — MWPM crosses budget by d=7 (336 detectors) |
+| Latency methodology | **FLOP-intrinsic** for nets, **measured compiled C++** for MWPM |
+
+---
+
+## The idea in three lines
+
+1. A QEC **syndrome** is the pattern of parity-check measurements that fire when errors occur; a **decoder** infers the correction without measuring the data qubits. **MWPM** does this exactly by matching defects on a graph — accurate, but its runtime grows with code distance and crosses the real-time budget.
+2. A **learned decoder** is a fixed set of matmuls: its intrinsic latency is ~tens of ns and *flat* in distance. The catch is accuracy-at-scale — a flat MLP can't match MWPM as the code grows.
+3. Give the network the code's **structure** — spatial weight-sharing (a conv over the check grid) *and* temporal weight-sharing (a recurrent core over measurement rounds, the AlphaQubit shape) — then run it as a **confidence-gated hybrid**: fast net on everything, MWPM only on the low-confidence tail. That buys a point that is accurate *and* real-time.
+
+Full running log of every experiment, table, and honest failure: **[`FINDINGS.md`](FINDINGS.md)**. Field context (AlphaQubit, GNN decoders, the latency gap), cited: **[`docs/ml-qec-decoders-landscape.md`](docs/ml-qec-decoders-landscape.md)**.
+
+---
+
+## The trilemma
+
+Real-time decoding trades off three things at once:
+
+- **Accuracy** — logical error rate. MWPM is near-optimal; it improves with distance (the code working).
+- **Latency** — time to decode one round. Must stay under the ~1 µs syndrome cadence, or the backlog explodes.
+- **Bandwidth/scale** — the syndrome and the decode graph grow with distance (rep d=7 = 48 detectors; surface d=7 = 336).
+
+MWPM sits in the accurate-but-slow corner; a small net sits in the fast-but-less-accurate corner. The **hybrid traces the curve between them**, and a strong-enough fast-path puts a usable point inside the budget.
+
+---
+
+## Quickstart
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+
+python -m src.benchmark          # MWPM vs learned decoders on ONE accuracy/latency chart
+python -m src.breadth            # many model families (linear→trees→MLP) ranked, same data
+python -m src.combine            # ensembling + the confidence-gated hybrid
+python -m src.deep_bench         # MLP vs CNN vs GRU vs ConvGRU, honest latency, both codes
+python -m src.hybrid_frontier    # THE HEADLINE: ConvGRU-hybrid frontier, ≤1µs point
+```
+
+Every command writes JSON + a PNG to `results/`. Swap the code with one argument:
+
+```python
+from src.hybrid_frontier import run, make_plot
+run(kind="repetition", fastpath="convgru")          # 1D repetition code (default)
+run(kind="surface", distance=5, fastpath="convgru") # 2D rotated surface code
+```
+
+---
+
+## What's inside
+
+The decoder ladder, weakest to strongest structure prior (`src/`):
+
+| module | decoder | structure prior |
+|---|---|---|
+| `mwpm.py` | MWPM (PyMatching) | exact — the baseline to beat |
+| `lookup.py` | lookup table | pure memorization (memory explodes with distance) |
+| `neural.py` | MLP + confidence-gated `HybridDecoder` | none (flat bit vector) |
+| `features.py` | structured features | hand-coded space/time neighbor-XOR |
+| `cnn.py` | 2D CNN | spatial weight-sharing over the grid |
+| `recurrent.py` | GRU and **ConvGRU** | temporal, and spatial+temporal (AlphaQubit-lite) |
+| `hybrid_frontier.py` | **ConvGRU-hybrid** | the headline — fast net + rare MWPM escalation |
+
+Support: `code.py` (Stim circuits — repetition + surface, one dispatcher), `simulate.py` (syndrome sampling), `latency.py` (FLOP→time for nets, measured C++ for MWPM), `benchmark.py` / `breadth.py` / `combine.py` / `deep_bench.py` (comparisons).
+
+**Honest latency is the crux.** Neural latency is FLOP-intrinsic — a trained net's forward pass is a fixed set of matmuls, converted to time at a fixed throughput (what an FPGA/ASIC is bounded by). MWPM latency is measured on its compiled C++. Wall-clock sklearn timing is discarded — it is Python framework overhead, not a real decoder cost. Without this, every neural-decoder comparison is apples-to-oranges.
+
+---
+
+## What the experiments show
+
+- **Decoding is nonlinear.** Logistic regression and naive Bayes score no better than "always guess" — only nonlinear models decode.
+- **Structure is the lever.** MLP → CNN (space) → GRU (time) → ConvGRU (both). ConvGRU is the best learned decoder on *both* codes, because it combines the two weight-sharing priors the way the field's real decoders do.
+- **A flat 2D-CNN loses on the surface code** — flattening the 2D lattice destroys adjacency and bloats the FC head past budget. An honest negative result that points at Conv3d/GNN.
+- **Ensembling weak+strong models hurts.** The confidence-gated hybrid is the combination that works, and a *stronger fast-path* is what moves its accurate-and-real-time point toward MWPM.
+
+Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md).
+
+---
+
+## Honest limits
+
+- **This is a study, not a production decoder.** Distances are small (d ≤ 7) and the noise is one uniform knob `p`, run on Stim (a stabilizer simulator), not real hardware syndrome streams.
+- **The neural decoders do not beat MWPM on accuracy** — they trade a little accuracy for a large latency win, and only the *hybrid* recovers near-MWPM accuracy inside the budget.
+- **The surface-code CNN/ConvGRU uses a flattened-space approximation**, not the exact 2D lattice. The exact version (Conv3d over `(x,y,t)` or a GNN on the matching graph) is the stated next step.
+- **Latency is a FLOP-based estimate at a fixed throughput**, not a measured ASIC/FPGA implementation — it is a fair intrinsic-compute comparison, not a deployment number.
+- Larger-distance sweeps want a GPU; the local ROCm build needs a py3.12 env (noted in FINDINGS).
+
+---
+
+## Reproducing
+
+Everything is deterministic given the seeds. `results/*.json` holds the raw numbers behind every table; the PNGs are regenerated by the module that owns them. Run `python -m src.deep_bench` then `python -m src.hybrid_frontier` to reproduce the headline from scratch (a few minutes on CPU).
