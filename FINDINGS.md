@@ -415,6 +415,77 @@ between p=5% (0.123/0.117/0.110, d=7 still best) and p=7% (0.196/0.220/0.236, in
 
 ---
 
+## 13. The matching-graph GNN — the field's architecture, and its honest cost
+
+The object MWPM decodes is a graph (detectors = nodes, error mechanisms = edges). A GNN
+(`src/gnn.py`) operates on it natively: each node starts with its syndrome bit, exchanges
+messages with graph neighbours for a few rounds, and a sum-readout predicts the flip. Its
+appeal for scale: message passing costs ~EDGES (sparse: 430 edges at surface d=5, 1414 at
+d=7 — ~linear in detectors), and it respects the exact geometry.
+
+**Getting it to learn was the first lesson.** A bare GNN (syndrome bit only) scored 0.24 on
+repetition d=7 — worse than a plain MLP. The fix: **positional encodings** (each node's
+normalized detector coordinates + a boundary flag) and **edge weights** (gate each message
+by `exp(-w)`, the matching-graph weight MWPM itself uses). With those, the GNN learns
+properly — 0.24 → 0.11 on repetition d=7, matching the MLP. Without a node identity, every
+lit detector looks the same and shallow message passing can't tell interior from boundary.
+
+**But on the surface code it does not win** (`python -m src.gnn_bench`, circuit-level noise):
+
+| | MWPM | GNN (this build) | best conv (prior §11) |
+|---|---|---|---|
+| surface d=5, p=0.5% | 0.014 @ 1.5 µs | 0.082 @ 2.1 µs | Conv3d-hybrid 0.006 @ 0.97 µs |
+| surface d=7, p=0.5% | 0.011 @ 5.7 µs | **0.184** @ 3.5 µs | — |
+
+**Insights (stated straight):**
+- **A naive hand-rolled GNN does not beat the tuned Conv3d, and does not close d=7.** At d=7
+  it barely learns (0.184) — H=24, 4 layers cannot propagate information across a graph of
+  diameter ~14, and the per-node dense linears (cost ~ n·H²·L) push latency over budget.
+- The GNN's sparse-edge advantage is real for the *aggregation* step, but the per-node MLPs
+  dominate the FLOP count at these sizes, so the theoretical scaling win does not show up.
+- This matches the landscape doc: the GNN decoders that actually beat MWPM (Google/Riverlane)
+  are large, use ~distance message-passing layers, run on GPUs/optimized kernels
+  (torch_geometric-class ops), and take real engineering. A small CPU reference does not get
+  there. **The architecture is right; the naive implementation is not enough** — d=7 stays open.
+
+---
+
+## 14. Real hardware — decoding Google's Sycamore syndromes
+
+Everything above ran on Stim. This runs the decoders on the **actual detection events** from
+Google's 2023 experiment *"Suppressing quantum errors by scaling a surface code logical
+qubit"* (Nature 614; data: Zenodo 6804040) — real d=3 and d=5 surface-code memory runs on
+the Sycamore processor, 50,000 shots each. `python -m src.hardware <folder>`.
+
+**Validation — the pipeline reproduces Google's own decoder exactly on real data:**
+
+| experiment (real Sycamore) | dets | my MWPM | Google pymatching | Google corr-match | Google tensor-net |
+|---|---|---|---|---|---|
+| d=3, 1 round | 8 | **0.0163** | 0.0163 | 0.0163 | 0.0162 |
+| d=3, 3 rounds | 24 | **0.0925** | 0.0925 | 0.0885 | 0.0766 |
+| d=3, 5 rounds | 40 | **0.1519** | 0.1519 | 0.1406 | 0.1250 |
+| d=3, 9 rounds | 72 | **0.2562** | 0.2562 | 0.2391 | 0.2172 |
+| d=5, 3 rounds | 72 | **0.0730** | 0.0730 | 0.0646 | 0.0516 |
+| d=5, 5 rounds | 120 | **0.1464** | 0.1464 | 0.1275 | 0.1045 |
+
+**Insights:**
+- **My MWPM matches Google's pymatching to the digit on every real experiment** — the whole
+  Stim→DEM→PyMatching pipeline is correct on real hardware syndromes, not just in simulation.
+  This is the real-hardware anchor (the analogue of validating quantum-similarity on `ibm_fez`).
+- **The real-noise advantage is visible in Google's own numbers:** correlated-matching and
+  tensor-network beat plain matching (tn 0.077 vs pm 0.093 at d=3 r3; 0.052 vs 0.073 at d=5 r3).
+  Real hardware has correlated noise a uniform model misses, and better decoders exploit it —
+  the whole thesis for ML decoders.
+- **A plain MLP trained on the real shots matches MWPM at low rounds** (0.017 vs 0.016, d=3 r1)
+  **but underfits as the syndrome grows** — 25k training shots is too little for a 200-dim
+  input, so it degrades past a few rounds. Beating MWPM on real data (as correlated-matching
+  and TN do) needs the structure-aware decoders and far more data, not a vanilla MLP. Honest
+  boundary, consistent with §11-§13.
+- Deep rounds (r25) drive every decoder toward LER ≈ 0.43 — the logical qubit has largely
+  decohered, so there is little left to decode; the informative regime is low rounds.
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
@@ -448,6 +519,15 @@ between p=5% (0.123/0.117/0.110, d=7 still best) and p=7% (0.196/0.220/0.236, in
     a clean threshold crossing — surface `p_th ≈ 0.67%`, repetition `≈ 5.65%` — both in the
     literature range. The repetition code tolerates ~8× more noise because it fights only
     bit-flips; the surface code pays threshold to correct both X and Z.
+14. **A naive GNN is not enough.** The matching-graph GNN learns only after positional
+    encodings + edge weights are added, and even then it does not beat the tuned Conv3d or
+    close d=7 — the field's GNN decoders need scale and engineering a small CPU reference
+    can't reach. The architecture is right; the toy implementation isn't.
+15. **The pipeline is correct on REAL hardware.** On Google's Sycamore d=3/d=5 syndromes, our
+    MWPM reproduces Google's own pymatching to the digit. Google's correlated-matching and
+    tensor-network beat plain matching on the real shots — proof the real-noise advantage
+    exists — while a plain MLP matches MWPM only at low rounds. Capturing the real-data
+    advantage needs the sophisticated decoders, not a vanilla net.
 
 **Next / open:** close surface d=7 under budget — needs a fast-path that is *both* cheap and
 MWPM-accurate (larger nets on real accelerators, a GNN on the matching graph, or

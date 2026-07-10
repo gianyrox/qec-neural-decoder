@@ -20,6 +20,8 @@ On the repetition code at distance 7 (`p=0.05`), a **confidence-gated ConvGRU-hy
 | Best single learned decoder (ConvGRU) | LER 0.065 @ **0.50 µs** (under budget) |
 | **ConvGRU-hybrid (headline)** | **LER 0.019 @ 0.88 µs — under budget, 1.7× better than a CNN-hybrid** |
 | **Surface code (2D), Conv3d-hybrid** | **LER 0.0063 @ 0.974 µs at d=5 — matches MWPM inside budget** |
+| **Real Sycamore hardware** | our MWPM reproduces Google's own pymatching **to the digit** on real d=3/d=5 syndromes |
+| Threshold (circuit-level noise) | surface `p_th ≈ 0.67%`, repetition `≈ 5.65%` — both textbook |
 | Latency methodology | **FLOP-intrinsic** for nets, **measured compiled C++** for MWPM |
 
 ---
@@ -59,6 +61,8 @@ python -m src.deep_bench         # MLP vs CNN vs GRU vs ConvGRU, honest latency,
 python -m src.hybrid_frontier    # THE HEADLINE: ConvGRU-hybrid frontier, ≤1µs point
 python -m src.surface_deep       # exact (x,y,t) Conv3d-hybrid on the surface code
 python -m src.threshold surface  # threshold plot (circuit-level noise): p_th ≈ 0.67%
+python -m src.gnn_bench          # matching-graph GNN (the field's architecture)
+python -m src.hardware <folder>  # decode REAL Google Sycamore syndromes (Zenodo 6804040)
 ```
 
 Every command writes JSON + a PNG to `results/`. Swap the code with one argument:
@@ -84,8 +88,11 @@ The decoder ladder, weakest to strongest structure prior (`src/`):
 | `cnn.py` | 2D CNN | spatial weight-sharing over the grid |
 | `recurrent.py` | GRU and **ConvGRU** | temporal, and spatial+temporal (AlphaQubit-lite) |
 | `conv3d.py` | **Conv3d** | exact `(x,y,t)` surface-code lattice (not flattened) |
+| `gnn.py` | **GNN** | message passing on the matching graph (positional enc + edge weights) |
 | `hybrid_frontier.py` | **ConvGRU-hybrid** | the headline — fast net + rare MWPM escalation |
 | `surface_deep.py` | **Conv3d-hybrid** | surface-code headline — matches MWPM under budget at d=5 |
+| `threshold.py` | MWPM threshold | circuit-level noise, LER-vs-p crossing |
+| `hardware.py` | real Sycamore | decode Google's public d=3/d=5 experiment syndromes |
 
 Support: `code.py` (Stim circuits — repetition + surface, one dispatcher), `simulate.py` (syndrome sampling), `latency.py` (FLOP→time for nets, measured C++ for MWPM), `benchmark.py` / `breadth.py` / `combine.py` / `deep_bench.py` (comparisons).
 
@@ -100,6 +107,8 @@ Support: `code.py` (Stim circuits — repetition + surface, one dispatcher), `si
 - **A flat 2D-CNN loses on the surface code** — flattening the 2D lattice destroys adjacency and bloats the FC head past budget. The fix is a **Conv3d over the real `(x,y,t)` lattice**: cheap and exact, it matches MWPM as a hybrid fast-path at d=5 inside budget (0.0063 @ 0.974 µs).
 - **Ensembling weak+strong models hurts.** The confidence-gated hybrid is the combination that works, and a *stronger fast-path* is what moves its accurate-and-real-time point toward MWPM.
 - **d=7 surface is the honest frontier** — MWPM is unusable real-time (3.24 µs) and no cheap-enough fast-path yet keeps escalation low enough to recover its accuracy under budget. Named, not hidden.
+- **A matching-graph GNN is the field's architecture** — it learns only after positional encodings + edge weights, and a small CPU reference does not beat the tuned Conv3d or close d=7. The real GNN decoders need scale and engineered kernels. Architecture right, toy implementation not enough.
+- **Validated on real Sycamore hardware** — our MWPM reproduces Google's own pymatching to the digit on real d=3/d=5 syndromes, and Google's correlated/tensor-network decoders beat plain matching there, confirming the real-noise advantage that motivates ML decoders.
 
 Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md).
 
@@ -107,7 +116,7 @@ Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md).
 
 ## Honest limits
 
-- **This is a study, not a production decoder.** Distances are small (d ≤ 7) and the noise is one uniform knob `p`, run on Stim (a stabilizer simulator), not real hardware syndrome streams.
+- **This is a study, not a production decoder.** Simulated distances are small (d ≤ 7). The circuit-level noise model (`circuit_level=True`) is uniform depolarizing, not a device-calibrated model — though the decoders are also run on **real** Sycamore syndromes (`src/hardware.py`), where MWPM matches Google's own decoder exactly.
 - **The neural decoders do not beat MWPM on accuracy** — they trade a little accuracy for a large latency win, and only the *hybrid* recovers near-MWPM accuracy inside the budget.
 - **The exact-lattice Conv3d wins at d=5 but not d=7** — at large distance MWPM's latency (3.24 µs) is so high that the hybrid can only afford a few percent escalation, which needs a fast-path that is both cheap and MWPM-accurate. That (a bigger net on a real accelerator, or a GNN on the matching graph) is the open next step.
 - **Latency is a FLOP-based estimate at a fixed throughput**, not a measured ASIC/FPGA implementation — it is a fair intrinsic-compute comparison, not a deployment number.

@@ -1,0 +1,52 @@
+{
+  "kind": "surface",
+  "noise": "circuit-level",
+  "distance": 5,
+  "p": 0.005,
+  "detectors": 120,
+  "edges": 430,
+  "budget_us": 1.0,
+  "mwpm": {
+    "ler": 0.01375,
+    "latency_us": 1.5272
+  },
+  "gnn": {
+    "ler": 0.0817,
+    "latency_us": 2.1167,
+    "params": 9729,
+    "hidden": 32,
+    "layers": 4
+  },
+  "gnn_hybrid": [
+    {
+      "threshold": 0.6,
+      "logical_error_rate": 0.0303,
+      "escalation": 0.2072,
+      "honest_latency_us": 2.4331
+    },
+    {
+      "threshold": 0.7,
+      "logical_error_rate": 0.0251,
+      "escalation": 0.2646,
+      "honest_latency_us": 2.5208
+    },
+    {
+      "threshold": 0.8,
+      "logical_error_rate": 0.02065,
+      "escalation": 0.3387,
+      "honest_latency_us": 2.634
+    },
+    {
+      "threshold": 0.9,
+      "logical_error_rate": 0.01655,
+      "escalation": 0.4462,
+      "honest_latency_us": 2.7982
+    },
+    {
+      "threshold": 0.95,
+      "logical_error_rate": 0.0146,
+      "escalation": 0.552,
+      "honest_latency_us": 2.9596
+    }
+  ]
+}

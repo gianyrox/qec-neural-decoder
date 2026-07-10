@@ -1,0 +1,25 @@
+{
+  "d3": [],
+  "d5": [
+    {
+      "experiment": "surface_code_bZ_d5_r03_center_5_5",
+      "shots": 50000,
+      "detectors": 72,
+      "mwpm_ler": 0.07296,
+      "neural_ler": 0.24764,
+      "google_pymatching_ler": 0.07296,
+      "google_correlated_ler": 0.06456,
+      "google_tensornet_ler": 0.05164
+    },
+    {
+      "experiment": "surface_code_bZ_d5_r05_center_5_5",
+      "shots": 50000,
+      "detectors": 120,
+      "mwpm_ler": 0.14636,
+      "neural_ler": 0.3862,
+      "google_pymatching_ler": 0.14636,
+      "google_correlated_ler": 0.12752,
+      "google_tensornet_ler": 0.10448
+    }
+  ]
+}
