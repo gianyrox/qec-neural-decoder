@@ -45,6 +45,34 @@ def build_repetition_code(distance: int = 5, rounds: int | None = None,
     )
 
 
+def build_surface_code(distance: int = 3, rounds: int | None = None,
+                       p: float = 0.01) -> stim.Circuit:
+    """Build a distance-`distance` ROTATED surface-code memory experiment (the 2D code
+    every FTQC company runs). Same one-knob noise as the repetition code, so the whole
+    pipeline — MWPM, the MLP/CNN decoders, the breadth sweep — works unchanged; only the
+    code object differs. Surface-code detectors carry (x, y, time) coordinates, so the
+    structured/CNN paths see a genuine 2D+time grid."""
+    if rounds is None:
+        rounds = distance
+    return stim.Circuit.generated(
+        "surface_code:rotated_memory_z",
+        rounds=rounds,
+        distance=distance,
+        before_round_data_depolarization=p,
+        before_measure_flip_probability=p,
+        after_reset_flip_probability=p,
+    )
+
+
+def build_code(kind: str = "repetition", **kw) -> stim.Circuit:
+    """Dispatch: kind in {'repetition', 'surface'}."""
+    if kind == "repetition":
+        return build_repetition_code(**kw)
+    if kind == "surface":
+        return build_surface_code(**kw)
+    raise ValueError(f"unknown code kind {kind!r}")
+
+
 def detector_error_model(circuit: stim.Circuit) -> stim.DetectorErrorModel:
     """The decode graph: which noise mechanisms flip which detectors + observables.
     `decompose_errors=True` splits hyed­ges into matchable edges so MWPM can use it."""

@@ -32,7 +32,7 @@ from sklearn.ensemble import (RandomForestClassifier,
                               HistGradientBoostingClassifier)
 from sklearn.neural_network import MLPClassifier
 
-from .code import build_repetition_code, shape
+from .code import build_code, shape
 from .simulate import sample
 from .mwpm import MWPMDecoder, logical_error_rate
 
@@ -60,8 +60,8 @@ def _timed_predict(fn, X):
     return out, (time.perf_counter() - t0) / len(X) * 1e6
 
 
-def run(distance=3, p=0.05, train_shots=40000, test_shots=15000, seed=1):
-    circ = build_repetition_code(distance=distance, rounds=distance, p=p)
+def run(distance=3, p=0.05, train_shots=40000, test_shots=15000, seed=1, kind="repetition"):
+    circ = build_code(kind, distance=distance, rounds=distance, p=p)
     Xtr, otr = sample(circ, train_shots, seed=seed)
     Xte, ote = sample(circ, test_shots, seed=seed + 1)
     ytr, yte = otr[:, 0], ote[:, 0]
@@ -104,13 +104,13 @@ def run(distance=3, p=0.05, train_shots=40000, test_shots=15000, seed=1):
     rows.sort(key=lambda r: r["logical_error_rate"])
     out = {"distance": distance, "p": p, "syndrome_len": shape(circ)["num_detectors"],
            "train_shots": train_shots, "test_shots": test_shots, "models": rows}
-    print(f"\n=== breadth sweep  (repetition code d={distance}, p={p}, "
+    print(f"\n=== breadth sweep  ({kind} code d={distance}, p={p}, "
           f"syndrome_len={out['syndrome_len']}) — ranked by accuracy ===")
     print(f"{'model':<16}{'logical err':>13}{'latency us':>12}{'fit s':>8}   note")
     for r in rows:
         print(f"{r['model']:<16}{r['logical_error_rate']:>13.5f}{r['latency_us']:>12.3f}"
               f"{(r['fit_s'] if r['fit_s'] is not None else '-'):>8}   {r['note']}")
-    with open(os.path.join(RESULTS, f"breadth_d{distance}.json"), "w") as f:
+    with open(os.path.join(RESULTS, f"breadth_{kind}_d{distance}.json"), "w") as f:
         json.dump(out, f, indent=2)
     return out
 

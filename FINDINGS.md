@@ -185,6 +185,63 @@ is a genuine accurate-and-real-time point. That is the trilemma navigated.
 
 ---
 
+## 8. The real thing — surface code (2D)
+
+Everything above is the repetition code (1D). The code every FTQC company actually runs is
+the **rotated surface code** (2D, X/Z stabilizers, detectors carry `(x, y, time)`
+coordinates). The whole pipeline generalizes by construction — `build_code("surface", …)`
+swaps the Stim circuit and nothing else changes: MWPM, the breadth sweep, the structured
+features, the CNN, and the hybrid all run unmodified. `grid_layout` was made
+dimension-agnostic (last coord = time, remaining coords = flattened space).
+
+**MWPM trilemma on the surface code** (p=0.01, honest measured C++ latency):
+
+| d | detectors | MWPM LER | latency | ≤ 1 µs? |
+|---|---|---|---|---|
+| 3 | 24 | 0.0151 | 0.14 µs | ✅ |
+| 5 | 120 | 0.0053 | 0.97 µs | ✅ (at the edge) |
+| 7 | 336 | 0.0014 | 2.72 µs | ❌ over |
+
+Same shape as the repetition code but **more acute**: the detector count explodes
+(24 → 120 → 336) and MWPM crosses the real-time budget by d=7. This is exactly the regime
+where a fast learned decoder should matter.
+
+**Breadth sweep on the surface code** (d=3, p=0.01, `results/breadth_surface_d3.json`):
+
+| model | LER | note |
+|---|---|---|
+| MWPM | 0.0145 | algorithmic |
+| **mlp** | **0.0187** | best learned — close to MWPM |
+| random_forest | 0.0202 | |
+| hist_gbdt | 0.0265 | |
+| lookup_table | 0.0266 | table 3,424 |
+| kNN | 0.0446 | slow |
+| logreg / naive_bayes | ~0.11 | linear — FAIL (= trivial) |
+
+The learned-model ranking is **identical** to the repetition code: nonlinear models work,
+linear ones collapse to the trivial baseline, MLP leads the learned pack close behind MWPM.
+The decoding problem has the same character on the real code.
+
+**CNN-hybrid on the surface code (d=5, p=0.01) — an honest negative result:**
+
+Reference: **MWPM** 0.0054 @ 0.92 µs (accurate AND under budget) · **CNN alone** 0.044 @
+**1.96 µs**. The naive 2D-flatten CNN **loses the trilemma outright here** — it is *both*
+less accurate than MWPM *and* over the 1 µs budget. Two reasons, both instructive:
+- **Flattening the 2D lattice** into a 1D space index destroys the true `(x, y)` adjacency,
+  so the conv's locality prior is weaker than on the genuinely-1D repetition code.
+- **The flattened FC head bloats the FLOP count** (C₂·T·S·64 grows with the flattened
+  grid), pushing latency past budget — the opposite of the repetition-code win.
+
+So the repetition-code trick (small CNN fast-path + rare escalation) **does not transfer**
+to the surface code with a flat 2D-CNN. This is the honest boundary, and it points exactly
+at the field's architecture: the surface code needs a decoder that respects the real 2D+time
+lattice — a **Conv3d over `(x, y, t)`** or a **GNN on the matching graph** (AlphaQubit is a
+recurrent transformer for this reason). That is the next build.
+
+`python -c "from src.hybrid_frontier import run; run(distance=5,p=0.01,kind='surface')"`
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.

@@ -14,7 +14,7 @@ import json
 import os
 import numpy as np
 
-from .code import build_repetition_code
+from .code import build_code
 from .simulate import sample
 from .mwpm import MWPMDecoder, logical_error_rate
 from .cnn import CNNDecoder
@@ -27,8 +27,8 @@ BUDGET_US = 1.0
 
 
 def run(distance=7, p=0.05, train_shots=80000, test_shots=20000,
-        thresholds=(0.6, 0.7, 0.8, 0.9, 0.95, 0.99), seed=1):
-    circ = build_repetition_code(distance=distance, rounds=distance, p=p)
+        thresholds=(0.6, 0.7, 0.8, 0.9, 0.95, 0.99), seed=1, kind="repetition"):
+    circ = build_code(kind, distance=distance, rounds=distance, p=p)
     Xtr, otr = sample(circ, train_shots, seed=seed)
     Xte, ote = sample(circ, test_shots, seed=seed + 1)
     mwpm = MWPMDecoder(circ)
@@ -52,20 +52,21 @@ def run(distance=7, p=0.05, train_shots=80000, test_shots=20000,
                       "escalation": round(float(esc.mean()), 4),
                       "honest_latency_us": round(lat, 4)})
 
-    out = {"distance": distance, "p": p, "budget_us": BUDGET_US,
+    out = {"distance": distance, "p": p, "budget_us": BUDGET_US, "kind": kind,
            "mwpm": {"ler": round(mler, 5), "latency_us": round(mlat, 4)},
            "cnn_alone": {"ler": round(cler, 5), "latency_us": round(clat, 4)},
            "hybrid_sweep": sweep}
-    print(f"=== CNN-hybrid frontier  (repetition code d={distance}, p={p}) ===")
+    print(f"=== CNN-hybrid frontier  ({kind} code d={distance}, p={p}) ===")
     print(f"MWPM: LER {mler:.4f} @ {mlat:.2f}us   |   CNN-alone: LER {cler:.4f} @ {clat:.3f}us")
     print(f"{'threshold':>10}{'LER':>9}{'escalate':>10}{'honest_lat_us':>15}")
     for s in sweep:
         flag = "  <= budget" if s["honest_latency_us"] <= BUDGET_US else ""
         print(f"{s['threshold']:>10}{s['logical_error_rate']:>9.4f}"
               f"{s['escalation']*100:>9.1f}%{s['honest_latency_us']:>15.3f}{flag}")
-    with open(os.path.join(RESULTS, "hybrid_frontier.json"), "w") as f:
+    fn = os.path.join(RESULTS, f"hybrid_frontier_{kind}.json")
+    with open(fn, "w") as f:
         json.dump(out, f, indent=2)
-    print(f"wrote {RESULTS}/hybrid_frontier.json")
+    print(f"wrote {fn}")
     return out
 
 
@@ -88,11 +89,12 @@ def make_plot(out):
     ax.axvline(out["budget_us"], ls="--", color="#c0606a", label="~1 µs real-time budget")
     ax.set_xlabel("honest latency per shot (µs)  —  lower better")
     ax.set_ylabel("logical error rate  —  lower better")
-    ax.set_title(f"Navigating the decoder trilemma (repetition code d={out['distance']})\n"
+    ax.set_title(f"Navigating the decoder trilemma ({out.get('kind','repetition')} code "
+                 f"d={out['distance']})\n"
                  "the CNN-hybrid trades escalation for accuracy — one point sits inside the budget")
     ax.legend(fontsize=8, loc="upper right")
     fig.tight_layout()
-    png = os.path.join(RESULTS, "hybrid_frontier.png")
+    png = os.path.join(RESULTS, f"hybrid_frontier_{out.get('kind','repetition')}.png")
     fig.savefig(png, dpi=140)
     print(f"wrote {png}")
 

@@ -23,17 +23,26 @@ import stim
 
 def grid_layout(circuit: stim.Circuit):
     """Map each detector to a (time_index, space_index) grid cell from its coordinates.
-    Returns (T, S, idx_grid) where idx_grid[t, s] = detector index (or -1 if absent)."""
+    Returns (T, S, idx_grid) where idx_grid[t, s] = detector index (or -1 if absent).
+
+    Dimension-agnostic: Stim puts the round/time on the LAST coordinate axis for both the
+    repetition code (space, time) and the surface code (x, y, time). We take the last axis
+    as time and flatten every remaining spatial axis into one space index — so the same
+    (time × space) grid + 2-D CNN works on both codes. For the surface code this flattens
+    the true 2-D (x, y) adjacency into a 1-D ordering (an honest approximation: it keeps
+    per-position weights and the time structure, but a conv sees flattened-space neighbours
+    rather than the real 2-D lattice; a Conv3d over (x, y, t) is the exact version)."""
     coords = circuit.get_detector_coordinates()
-    xs = sorted({coords[i][0] for i in range(circuit.num_detectors)})
-    ts = sorted({coords[i][1] for i in range(circuit.num_detectors)})
-    s_of = {v: j for j, v in enumerate(xs)}
+    n = circuit.num_detectors
+    ts = sorted({coords[i][-1] for i in range(n)})               # last axis = time
+    spatial = sorted({tuple(coords[i][:-1]) for i in range(n)})  # all leading axes = space
     t_of = {v: j for j, v in enumerate(ts)}
-    idx = -np.ones((len(ts), len(xs)), dtype=int)
-    for i in range(circuit.num_detectors):
+    s_of = {v: j for j, v in enumerate(spatial)}
+    idx = -np.ones((len(ts), len(spatial)), dtype=int)
+    for i in range(n):
         c = coords[i]
-        idx[t_of[c[1]], s_of[c[0]]] = i
-    return len(ts), len(xs), idx
+        idx[t_of[c[-1]], s_of[tuple(c[:-1])]] = i
+    return len(ts), len(spatial), idx
 
 
 class StructuredFeatures:
