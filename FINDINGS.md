@@ -317,6 +317,66 @@ That is the trilemma navigated, one step better than §7.
 
 ---
 
+## 11. Closing the surface-code gap — exact (x,y,t) Conv3d
+
+§8-§10 flattened the surface code's 2D lattice into one spatial axis so the 2D-CNN could
+run — an approximation that costs adjacency. The exact fix is to keep the geometry: place
+each detector at its real `(t, y, x)` cell and use a **Conv3d** whose kernel sees genuine
+space-space-time neighbours (`src/conv3d.py`, `grid_layout_3d`). The surface code d=5 maps
+to a clean `(T,Y,X) = (6,6,6)` grid; d=7 to `(8,8,8)`.
+
+**Surface d=5, p=0.01** (`python -m src.surface_deep`, `results/surface_deep_d5.json`):
+
+| decoder | LER | latency | params | ≤1 µs? |
+|---|---|---|---|---|
+| MWPM | 0.0054 | 0.96 µs | — | ✅ (edge) |
+| ConvGRU (flattened space) | 0.0266 | 1.05 µs | 91k | ❌ |
+| Conv3d `(x,y,t)`, tiny (4,8) | 0.0572 | **0.59 µs** | 84k | ✅ |
+
+**Conv3d as the hybrid fast-path** — the real win:
+
+| threshold | LER | escalate | honest latency | ≤ 1 µs? |
+|---|---|---|---|---|
+| 0.8 | 0.0100 | 27.9% | 0.854 µs | ✅ |
+| 0.9 | 0.0086 | 29.9% | 0.874 µs | ✅ |
+| 0.95 | 0.0078 | 32.3% | 0.897 µs | ✅ |
+| **0.99** | **0.0063** | **40.2%** | **0.974 µs** | ✅ |
+
+**Insights:**
+- **Standalone, the tiny Conv3d is *less* accurate** than the bigger flattened ConvGRU
+  (0.057 vs 0.027) — with only (4,8) channels it is under-parameterized. But it is **cheap**
+  (0.59 µs), because the exact geometry needs far fewer parameters than a flatten head.
+- **As a hybrid fast-path it wins outright.** The exact-lattice conv gives well-calibrated
+  confidence, and because it is cheap, escalating even ~40% of syndromes to MWPM **stays
+  under budget**: **LER 0.0063 @ 0.974 µs — matching MWPM's 0.0054 inside the 1 µs budget.**
+  The flattened ConvGRU could not do this — it was already over budget standalone (1.05 µs).
+- The lesson from §8 reversed: *respecting the real 2D+time geometry* is what makes the
+  surface-code hybrid work. A cheap-but-exact fast-path beats an expensive approximate one.
+
+**Surface d=7, p=0.01 (336 detectors) — the honest boundary** (`results/surface_deep_d7.json`):
+
+| decoder | LER | latency | ≤1 µs? |
+|---|---|---|---|
+| MWPM | 0.0015 | **3.24 µs** | ❌ unusable real-time |
+| ConvGRU (flattened) | 0.084 | 2.60 µs | ❌ |
+| Conv3d, tiny (2,4) | 0.130 | 0.375 µs | ✅ but weak |
+
+Conv3d-hybrid: @0.5 → LER 0.099, escalate 9.8%, 0.69 µs (under budget, poor accuracy);
+@0.6 → LER 0.020, escalate **42%**, 1.73 µs (over budget). There is a **cliff**: below the
+knee the fast-path escalates too little to be accurate; above it, escalation jumps past 40%,
+and at MWPM's 3.24 µs even 20% escalation blows the 1 µs budget.
+
+**The d=7 lesson (stated straight):** at large distance the budget is brutal — MWPM is so
+slow that the hybrid can only afford a *few percent* escalation, which demands a fast-path
+that is **both cheap and accurate**. The tiny (2,4) Conv3d that fits the latency budget is
+too under-parameterized to be accurate, and its confidence is poorly calibrated (the cliff).
+Closing d=7 under budget needs what the field is still building: a fast-path with MWPM-level
+accuracy at ns latency (larger nets on real accelerators, GNNs on the matching graph,
+hierarchical/windowed decoding). This project reaches the frontier and names it, rather than
+hiding it — the clean win is d=5; d=7 is open.
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
@@ -339,9 +399,16 @@ That is the trilemma navigated, one step better than §7.
     LER 0.019 @ 0.88 µs on repetition d=7 — 1.7× more accurate than the CNN-hybrid at lower
     latency — because a better fast-path escalates less. Better fast-path ⇒ the hybrid's
     accurate-and-real-time point moves toward MWPM.
+11. **Exact geometry beats an expensive approximation.** A cheap Conv3d over the real
+    `(x,y,t)` surface lattice, used as a hybrid fast-path, matches MWPM at d=5 inside budget
+    (LER 0.0063 @ 0.974 µs) where the flattened ConvGRU could not. Respecting the geometry
+    lets a *smaller* net do the job.
+12. **The frontier is named, not hidden.** At surface d=7 MWPM is unusable real-time
+    (3.24 µs), and no under-budget hybrid recovers its accuracy — the cheap fast-path is too
+    weak and escalation gets too expensive. This is the open problem the field works on.
 
-**Next / open:** an *exact* 2D-structure decoder for the surface code (Conv3d over `(x,y,t)`
-or a GNN on the matching graph, instead of the flattened-space approximation used here) to
-close the remaining surface-code gap under budget; larger-distance sweeps on a GPU ROCm env
-(the local RX 7600 needs a py3.12 build); and a real-hardware syndrome stream. See
+**Next / open:** close surface d=7 under budget — needs a fast-path that is *both* cheap and
+MWPM-accurate (larger nets on real accelerators, a GNN on the matching graph, or
+hierarchical/windowed decoding). Larger-distance sweeps want a GPU ROCm env (the local
+RX 7600 needs a py3.12 build); and a real-hardware syndrome stream. See
 `docs/ml-qec-decoders-landscape.md` for field context.

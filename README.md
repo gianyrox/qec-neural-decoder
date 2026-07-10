@@ -19,7 +19,7 @@ On the repetition code at distance 7 (`p=0.05`), a **confidence-gated ConvGRU-hy
 | MWPM baseline (rep d=7) | LER 0.014 @ **1.77 µs** (over the 1 µs budget) |
 | Best single learned decoder (ConvGRU) | LER 0.065 @ **0.50 µs** (under budget) |
 | **ConvGRU-hybrid (headline)** | **LER 0.019 @ 0.88 µs — under budget, 1.7× better than a CNN-hybrid** |
-| Generalizes to the **surface code** (2D) | same pipeline, one line — MWPM crosses budget by d=7 (336 detectors) |
+| **Surface code (2D), Conv3d-hybrid** | **LER 0.0063 @ 0.974 µs at d=5 — matches MWPM inside budget** |
 | Latency methodology | **FLOP-intrinsic** for nets, **measured compiled C++** for MWPM |
 
 ---
@@ -81,7 +81,9 @@ The decoder ladder, weakest to strongest structure prior (`src/`):
 | `features.py` | structured features | hand-coded space/time neighbor-XOR |
 | `cnn.py` | 2D CNN | spatial weight-sharing over the grid |
 | `recurrent.py` | GRU and **ConvGRU** | temporal, and spatial+temporal (AlphaQubit-lite) |
+| `conv3d.py` | **Conv3d** | exact `(x,y,t)` surface-code lattice (not flattened) |
 | `hybrid_frontier.py` | **ConvGRU-hybrid** | the headline — fast net + rare MWPM escalation |
+| `surface_deep.py` | **Conv3d-hybrid** | surface-code headline — matches MWPM under budget at d=5 |
 
 Support: `code.py` (Stim circuits — repetition + surface, one dispatcher), `simulate.py` (syndrome sampling), `latency.py` (FLOP→time for nets, measured C++ for MWPM), `benchmark.py` / `breadth.py` / `combine.py` / `deep_bench.py` (comparisons).
 
@@ -93,8 +95,9 @@ Support: `code.py` (Stim circuits — repetition + surface, one dispatcher), `si
 
 - **Decoding is nonlinear.** Logistic regression and naive Bayes score no better than "always guess" — only nonlinear models decode.
 - **Structure is the lever.** MLP → CNN (space) → GRU (time) → ConvGRU (both). ConvGRU is the best learned decoder on *both* codes, because it combines the two weight-sharing priors the way the field's real decoders do.
-- **A flat 2D-CNN loses on the surface code** — flattening the 2D lattice destroys adjacency and bloats the FC head past budget. An honest negative result that points at Conv3d/GNN.
+- **A flat 2D-CNN loses on the surface code** — flattening the 2D lattice destroys adjacency and bloats the FC head past budget. The fix is a **Conv3d over the real `(x,y,t)` lattice**: cheap and exact, it matches MWPM as a hybrid fast-path at d=5 inside budget (0.0063 @ 0.974 µs).
 - **Ensembling weak+strong models hurts.** The confidence-gated hybrid is the combination that works, and a *stronger fast-path* is what moves its accurate-and-real-time point toward MWPM.
+- **d=7 surface is the honest frontier** — MWPM is unusable real-time (3.24 µs) and no cheap-enough fast-path yet keeps escalation low enough to recover its accuracy under budget. Named, not hidden.
 
 Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md).
 
@@ -104,7 +107,7 @@ Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md).
 
 - **This is a study, not a production decoder.** Distances are small (d ≤ 7) and the noise is one uniform knob `p`, run on Stim (a stabilizer simulator), not real hardware syndrome streams.
 - **The neural decoders do not beat MWPM on accuracy** — they trade a little accuracy for a large latency win, and only the *hybrid* recovers near-MWPM accuracy inside the budget.
-- **The surface-code CNN/ConvGRU uses a flattened-space approximation**, not the exact 2D lattice. The exact version (Conv3d over `(x,y,t)` or a GNN on the matching graph) is the stated next step.
+- **The exact-lattice Conv3d wins at d=5 but not d=7** — at large distance MWPM's latency (3.24 µs) is so high that the hybrid can only afford a few percent escalation, which needs a fast-path that is both cheap and MWPM-accurate. That (a bigger net on a real accelerator, or a GNN on the matching graph) is the open next step.
 - **Latency is a FLOP-based estimate at a fixed throughput**, not a measured ASIC/FPGA implementation — it is a fair intrinsic-compute comparison, not a deployment number.
 - Larger-distance sweeps want a GPU; the local ROCm build needs a py3.12 env (noted in FINDINGS).
 

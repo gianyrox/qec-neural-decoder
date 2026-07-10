@@ -1,0 +1,47 @@
+{
+  "kind": "surface",
+  "distance": 5,
+  "p": 0.01,
+  "budget_us": 1.0,
+  "detectors": 120,
+  "mwpm": {
+    "ler": 0.0054,
+    "latency_us": 0.9632
+  },
+  "convgru": {
+    "ler": 0.0266,
+    "latency_us": 1.0543,
+    "params": 90689
+  },
+  "conv3d": {
+    "ler": 0.0572,
+    "latency_us": 0.5859,
+    "params": 84025
+  },
+  "conv3d_hybrid": [
+    {
+      "threshold": 0.8,
+      "logical_error_rate": 0.01,
+      "escalation": 0.2787,
+      "honest_latency_us": 0.8543
+    },
+    {
+      "threshold": 0.9,
+      "logical_error_rate": 0.00865,
+      "escalation": 0.299,
+      "honest_latency_us": 0.8739
+    },
+    {
+      "threshold": 0.95,
+      "logical_error_rate": 0.0078,
+      "escalation": 0.3226,
+      "honest_latency_us": 0.8967
+    },
+    {
+      "threshold": 0.99,
+      "logical_error_rate": 0.00625,
+      "escalation": 0.4024,
+      "honest_latency_us": 0.9735
+    }
+  ]
+}
