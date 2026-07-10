@@ -57,6 +57,8 @@ python -m src.breadth            # many model families (linear→trees→MLP) ra
 python -m src.combine            # ensembling + the confidence-gated hybrid
 python -m src.deep_bench         # MLP vs CNN vs GRU vs ConvGRU, honest latency, both codes
 python -m src.hybrid_frontier    # THE HEADLINE: ConvGRU-hybrid frontier, ≤1µs point
+python -m src.surface_deep       # exact (x,y,t) Conv3d-hybrid on the surface code
+python -m src.threshold surface  # threshold plot (circuit-level noise): p_th ≈ 0.67%
 ```
 
 Every command writes JSON + a PNG to `results/`. Swap the code with one argument:

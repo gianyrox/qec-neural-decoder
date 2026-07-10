@@ -23,7 +23,7 @@ import stim
 
 
 def build_repetition_code(distance: int = 5, rounds: int | None = None,
-                          p: float = 0.05) -> stim.Circuit:
+                          p: float = 0.05, circuit_level: bool = False) -> stim.Circuit:
     """Build a distance-`distance` repetition-code memory experiment.
 
     Parameters
@@ -32,6 +32,10 @@ def build_repetition_code(distance: int = 5, rounds: int | None = None,
     rounds   : number of noisy syndrome-measurement rounds (default: distance).
     p        : a single physical error rate applied to gates, resets, and measurements
                (one knob so the threshold sweep is clean).
+    circuit_level : if True, also add DEPOLARIZE after every Clifford (the two-qubit gate
+               noise). This is the difference between a *phenomenological* model (data +
+               measurement noise only, the default) and a *circuit-level* model (gate noise
+               too — what real hardware has, and what threshold numbers are quoted against).
     """
     if rounds is None:
         rounds = distance
@@ -39,6 +43,7 @@ def build_repetition_code(distance: int = 5, rounds: int | None = None,
         "repetition_code:memory",
         rounds=rounds,
         distance=distance,
+        after_clifford_depolarization=p if circuit_level else 0.0,
         before_round_data_depolarization=p,
         before_measure_flip_probability=p,
         after_reset_flip_probability=p,
@@ -46,18 +51,20 @@ def build_repetition_code(distance: int = 5, rounds: int | None = None,
 
 
 def build_surface_code(distance: int = 3, rounds: int | None = None,
-                       p: float = 0.01) -> stim.Circuit:
+                       p: float = 0.01, circuit_level: bool = False) -> stim.Circuit:
     """Build a distance-`distance` ROTATED surface-code memory experiment (the 2D code
     every FTQC company runs). Same one-knob noise as the repetition code, so the whole
     pipeline — MWPM, the MLP/CNN decoders, the breadth sweep — works unchanged; only the
     code object differs. Surface-code detectors carry (x, y, time) coordinates, so the
-    structured/CNN paths see a genuine 2D+time grid."""
+    structured/CNN paths see a genuine 2D+time grid. `circuit_level=True` adds two-qubit
+    gate noise (see build_repetition_code)."""
     if rounds is None:
         rounds = distance
     return stim.Circuit.generated(
         "surface_code:rotated_memory_z",
         rounds=rounds,
         distance=distance,
+        after_clifford_depolarization=p if circuit_level else 0.0,
         before_round_data_depolarization=p,
         before_measure_flip_probability=p,
         after_reset_flip_probability=p,

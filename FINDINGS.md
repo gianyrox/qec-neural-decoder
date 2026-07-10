@@ -377,6 +377,44 @@ hiding it — the clean win is d=5; d=7 is open.
 
 ---
 
+## 12. The threshold — the code's headline physics number
+
+Everything above used a single phenomenological knob `p`. A real threshold number needs
+**circuit-level noise** (two-qubit gate depolarization included, via Stim's
+`after_clifford_depolarization` — `build_code(..., circuit_level=True)`). A code only helps
+*below* its threshold `p_th`: below it, more qubits (larger d) suppress the logical error;
+above it, more qubits make it worse. So LER-vs-`p` curves for several distances **cross at
+`p_th`**. Decoded with MWPM so the crossing reflects the *code*, not a decoder artefact.
+`python -m src.threshold surface` / `... repetition`.
+
+**Surface code** (`results/threshold_surface.png`, `threshold_surface.json`):
+
+| p | d=3 | d=5 | d=7 |
+|---|---|---|---|
+| 0.2% | 0.0029 | 0.0011 | **0.0002** | ← below: larger d wins |
+| 0.5% | 0.0167 | 0.0135 | 0.0103 | |
+| 0.7% | 0.0324 | 0.0356 | 0.0347 | ← the crossing |
+| 1.0% | 0.0586 | 0.0828 | **0.1045** | ← above: larger d loses |
+
+**Estimated threshold `p_th ≈ 0.67%`** — squarely in the literature's ~0.5–0.7% band for
+uniform circuit-level depolarizing noise on the rotated surface code.
+
+**Repetition code** (`results/threshold_repetition.png`): **`p_th ≈ 5.65%`** — crossing
+between p=5% (0.123/0.117/0.110, d=7 still best) and p=7% (0.196/0.220/0.236, inverted).
+
+**Insights:**
+- **The crossing is real and clean on both codes** — the pipeline reproduces the defining
+  physics of QEC, not just a decoder benchmark.
+- **The repetition code tolerates ~8× more noise (5.65% vs 0.67%)** because it only corrects
+  one error type (bit-flips); the surface code corrects both X and Z, which is harder and
+  costs threshold. This is exactly why the repetition code is the teaching example and the
+  surface code is what you actually deploy.
+- Circuit-level noise makes the surface code meaningfully harder than the phenomenological
+  runs in §8 (at p=1% the d=7 LER is 0.10 here vs 0.0014 phenomenological) — the honest
+  model to benchmark decoders against.
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
@@ -406,6 +444,10 @@ hiding it — the clean win is d=5; d=7 is open.
 12. **The frontier is named, not hidden.** At surface d=7 MWPM is unusable real-time
     (3.24 µs), and no under-budget hybrid recovers its accuracy — the cheap fast-path is too
     weak and escalation gets too expensive. This is the open problem the field works on.
+13. **The pipeline reproduces the defining physics.** With circuit-level noise the codes show
+    a clean threshold crossing — surface `p_th ≈ 0.67%`, repetition `≈ 5.65%` — both in the
+    literature range. The repetition code tolerates ~8× more noise because it fights only
+    bit-flips; the surface code pays threshold to correct both X and Z.
 
 **Next / open:** close surface d=7 under budget — needs a fast-path that is *both* cheap and
 MWPM-accurate (larger nets on real accelerators, a GNN on the matching graph, or
