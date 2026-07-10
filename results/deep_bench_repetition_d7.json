@@ -1,0 +1,46 @@
+{
+  "kind": "repetition",
+  "distance": 7,
+  "p": 0.05,
+  "detectors": 48,
+  "train_shots": 60000,
+  "test_shots": 20000,
+  "budget_us": 1.0,
+  "decoders": [
+    {
+      "decoder": "MWPM",
+      "logical_error_rate": 0.01395,
+      "latency_us": 1.6871,
+      "params": null,
+      "note": "algorithmic baseline"
+    },
+    {
+      "decoder": "MLP",
+      "logical_error_rate": 0.11195,
+      "latency_us": 0.0145,
+      "params": null,
+      "note": "flat, no structure"
+    },
+    {
+      "decoder": "CNN",
+      "logical_error_rate": 0.1021,
+      "latency_us": 0.6529,
+      "params": 103233,
+      "note": "spatial conv"
+    },
+    {
+      "decoder": "GRU",
+      "logical_error_rate": 0.10465,
+      "latency_us": 0.2234,
+      "params": 18049,
+      "note": "recurrent over rounds"
+    },
+    {
+      "decoder": "ConvGRU",
+      "logical_error_rate": 0.0646,
+      "latency_us": 0.5044,
+      "params": 35393,
+      "note": "conv+recurrent (AlphaQubit-lite)"
+    }
+  ]
+}

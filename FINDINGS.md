@@ -242,6 +242,81 @@ recurrent transformer for this reason). That is the next build.
 
 ---
 
+## 9. Pushing the fast-path — spatial + temporal structure (ConvGRU)
+
+The surface-code negative result (§8) said it plainly: a flat 2D-CNN isn't the answer. The
+field's strong decoders (Google's **AlphaQubit**) are **recurrent over rounds** — a syndrome
+is a *sequence* of measurement rounds, and a measurement error correlates a check across
+adjacent rounds. So we built the temporal architecture and, when a pure recurrent net
+underperformed, the combination the field actually uses.
+
+Four learned architectures, same data, honest latency (`python -m src.deep_bench`):
+- **MLP** — flat, no structure
+- **CNN** — spatial weight-sharing (conv over the grid)
+- **GRU** — temporal weight-sharing (recurrent over rounds), `src/recurrent.py`
+- **ConvGRU** — per-round spatial conv *then* recurrent core over rounds (AlphaQubit-lite)
+
+**Repetition d=7, p=0.05 (48 detectors):**
+
+| decoder | LER | latency | params | ≤1 µs? |
+|---|---|---|---|---|
+| MWPM | 0.014 | 1.69 µs | — | ❌ |
+| **ConvGRU** | **0.065** | 0.50 µs | 35k | ✅ |
+| CNN | 0.102 | 0.65 µs | 103k | ✅ |
+| GRU | 0.105 | 0.22 µs | 18k | ✅ |
+| MLP | 0.112 | 0.015 µs | — | ✅ |
+
+**Surface d=5, p=0.01 (120 detectors):**
+
+| decoder | LER | latency | params | ≤1 µs? |
+|---|---|---|---|---|
+| MWPM | 0.005 | 1.04 µs | — | ❌ |
+| **ConvGRU** | **0.031** | 1.05 µs | 91k | ❌ (edge) |
+| GRU | 0.043 | 0.21 µs | 22k | ✅ |
+| CNN | 0.052 | 1.96 µs | 300k | ❌ |
+| MLP | 0.065 | 0.024 µs | — | ✅ |
+
+**Insights:**
+- **Combining structures wins.** ConvGRU is the **best learned decoder on both codes** —
+  more accurate than the pure CNN (space only) or pure GRU (time only). The two
+  weight-sharing priors are complementary; using both is why the field's decoders are
+  conv+recurrent, not one or the other.
+- **A pure GRU is not automatically better** than a CNN — on the 1D repetition code the
+  spatial view matters more, and the GRU alone (0.105) barely beats the MLP. Temporal
+  structure *helps*, but only stacked on spatial structure does it pull ahead (0.065).
+- **On the surface code the GRU is the cheap sweet spot** — 0.043 @ 0.21 µs, 5× cheaper
+  than ConvGRU and still beating the CNN, because it never pays the CNN's flattened-FC bloat.
+- ConvGRU closes most of the surface-code gap to MWPM (0.031 vs 0.005) at ~35–90k params —
+  small enough that its FLOP-latency stays near the budget.
+
+---
+
+## 10. The new headline — ConvGRU-hybrid, accurate AND real-time
+
+Swap the stronger ConvGRU in as the hybrid fast-path (§7 used the weaker CNN). A better
+fast-path is unsure less often, so escalation to MWPM drops and the whole frontier moves
+down-and-left. `python -c "from src.hybrid_frontier import run; run(kind='repetition', fastpath='convgru')"`
+(`results/hybrid_frontier_repetition_convgru.png`). Repetition d=7, p=0.05.
+
+Reference: **MWPM** 0.014 @ 1.77 µs (over budget) · **ConvGRU alone** 0.062 @ 0.50 µs.
+
+| threshold | LER | escalate | honest latency | ≤ 1 µs? |
+|---|---|---|---|---|
+| 0.8 | 0.0268 | 12.5% | 0.726 µs | ✅ |
+| 0.9 | 0.0221 | 16.7% | 0.800 µs | ✅ |
+| **0.95** | **0.0188** | **21.1%** | **0.878 µs** | ✅ |
+| 0.99 | 0.0164 | 31.7% | 1.066 µs | ❌ (edge) |
+
+**The result:** the ConvGRU-hybrid reaches **logical error 0.0188 at 0.878 µs — inside the
+budget** — vs the CNN-hybrid's best under-budget point of 0.032 @ 0.997 µs (§7). Same budget,
+**1.7× more accurate and lower latency**, because the stronger fast-path escalates ~21%
+instead of leaning on MWPM. Turn the threshold to 0.99 and it hits 0.0164 — within a hair of
+MWPM's 0.014 — at 1.07 µs. **The better the fast-path, the further right you can push before
+paying MWPM's latency**, and the ConvGRU fast-path buys a real accurate-and-real-time point.
+That is the trilemma navigated, one step better than §7.
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
@@ -253,7 +328,20 @@ recurrent transformer for this reason). That is the next build.
 5. Honest latency: a small neural decoder is intrinsically ~10 ns; the real problem is
    accuracy-at-scale, not neural speed.
 6. Structure helps a little via features; the real lever is a weight-sharing CNN/GNN.
+7. The whole pipeline generalizes to the real 2D surface code unchanged; the trilemma is
+   more acute there (MWPM crosses the 1 µs budget by d=7, 336 detectors).
+8. A flat 2D-CNN loses the trilemma on the surface code — flattening 2D destroys adjacency
+   and bloats the FC head. The fix is an architecture that respects space *and* time.
+9. **Spatial + temporal structure together (ConvGRU) is the best learned decoder on both
+   codes** — better than CNN (space only) or GRU (time only). This is why the field's
+   decoders are conv+recurrent (AlphaQubit).
+10. **A stronger fast-path is the real lever on the trilemma.** The ConvGRU-hybrid reaches
+    LER 0.019 @ 0.88 µs on repetition d=7 — 1.7× more accurate than the CNN-hybrid at lower
+    latency — because a better fast-path escalates less. Better fast-path ⇒ the hybrid's
+    accurate-and-real-time point moves toward MWPM.
 
-**Next:** a real structure-aware fast-path (1D-CNN / GNN) that stays accurate at d≥5 while
-keeping ~ns latency — so the hybrid escalates ~5%, not 36%, and we get a decoder that is
-*both* accurate and real-time. (`docs/ml-qec-decoders-landscape.md` for the field context.)
+**Next / open:** an *exact* 2D-structure decoder for the surface code (Conv3d over `(x,y,t)`
+or a GNN on the matching graph, instead of the flattened-space approximation used here) to
+close the remaining surface-code gap under budget; larger-distance sweeps on a GPU ROCm env
+(the local RX 7600 needs a py3.12 build); and a real-hardware syndrome stream. See
+`docs/ml-qec-decoders-landscape.md` for field context.
