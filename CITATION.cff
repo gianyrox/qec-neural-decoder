@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Neural decoders for quantum error correction: navigating the accuracy/latency trilemma"
+authors:
+  - family-names: Dichio
+    given-names: Gianangelo
+    alias: gianyrox
+repository-code: "https://github.com/gianyrox/qec-neural-decoder"
+abstract: >-
+  A study of machine-learned decoders for quantum error correction on the repetition
+  and rotated surface codes, benchmarked against minimum-weight perfect matching with an
+  honest FLOP-intrinsic latency methodology, validated on Google's real Sycamore
+  experimental syndromes, and analysed against the real-time (~1 microsecond) decoding budget.
+keywords:
+  - quantum error correction
+  - neural decoder
+  - surface code
+  - minimum-weight perfect matching
+  - machine learning
+license: MIT
+date-released: "2026-07-11"
+version: "1.0.0"

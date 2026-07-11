@@ -1,0 +1,6 @@
+# CPU environment (Python 3.13) — simulation, MWPM, classical/sklearn decoders
+stim==1.16.0
+PyMatching==2.4.0
+numpy==2.5.1
+scikit-learn==1.9.0
+matplotlib==3.11.0

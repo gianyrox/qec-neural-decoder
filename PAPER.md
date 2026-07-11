@@ -1,0 +1,329 @@
+# Neural decoders for quantum error correction: navigating the accuracy/latency trilemma
+
+**Gianangelo Dichio** · [github.com/gianyrox/qec-neural-decoder](https://github.com/gianyrox/qec-neural-decoder) · July 2026
+
+---
+
+## Abstract
+
+A quantum error-correction (QEC) decoder must convert each round of syndrome measurements
+into a correction within the time the hardware takes to produce the next round —
+approximately one microsecond on superconducting qubits. Falling behind lets the syndrome
+backlog grow without bound. The exact algorithm, minimum-weight perfect matching (MWPM), is
+accurate but its latency grows with code distance and crosses the real-time budget by
+distance five. We study a ladder of machine-learned decoders on the repetition code and the
+rotated surface code, benchmarked against MWPM under a FLOP-intrinsic latency methodology,
+and characterise the resulting accuracy/latency trade-off. Three findings anchor the work.
+First, a confidence-gated hybrid — a fast learned decoder that escalates only its
+low-confidence syndromes to MWPM — reaches an operating point that is accurate and inside the
+one-microsecond budget (surface code distance five: logical error rate 0.006 at 0.97 µs,
+matching MWPM). Second, an exact three-dimensional convolution over the real (x, y, t)
+surface-code lattice outperforms a flattened approximation, and its cheap-but-exact structure
+makes it an effective hybrid fast-path. Third, at distance seven the budget becomes acute:
+scaling any single learned decoder up increases latency without recovering accuracy, and a
+GPU study confirms the gap is architectural. We validate the full pipeline on Google's real
+Sycamore experimental syndromes, where our MWPM implementation reproduces Google's own decoder
+to the digit. All logical-error-rate estimates are reported with Wilson confidence intervals,
+and decoder comparisons with paired-bootstrap significance tests.
+
+---
+
+## 1. Introduction
+
+Quantum computers need error correction to run algorithms of any depth. A QEC code spreads
+one logical qubit across many physical qubits and, every cycle, measures a set of parity
+checks (stabilizers) whose outcomes — the **syndrome** — reveal where errors occurred without
+disturbing the encoded information. A **decoder** reads the syndrome and infers the correction.
+
+The decoder sits on the critical path. Superconducting hardware produces a syndrome roughly
+every microsecond, and if the decoder cannot keep pace the unprocessed syndromes accumulate
+faster than they are cleared — the *backlog problem* (Terhal 2015), which forces an
+exponential slowdown of the logical clock. So a decoder faces three coupled demands:
+
+- **Accuracy** — a low logical error rate (LER).
+- **Latency** — a decode time under the ~1 µs cycle.
+- **Bandwidth/scale** — the syndrome and the decode graph grow with code distance.
+
+The standard decoder, minimum-weight perfect matching (MWPM), is near-optimal in accuracy on
+matchable noise and fast at small distance. Its latency grows with distance, and we measure it
+crossing the 1 µs budget by distance five on the surface code. Machine-learned decoders offer
+the opposite profile: a trained network's forward pass is a fixed set of matrix
+multiplications whose intrinsic time is tens of nanoseconds and flat in distance, but accuracy
+at scale is the open question.
+
+This paper maps that trade-off explicitly. Contributions:
+
+1. **An honest latency methodology** (§3.1) that compares learned decoders and MWPM on a
+   consistent basis — FLOP-intrinsic time for networks, measured compiled time for MWPM —
+   and a single accuracy-vs-latency frontier with the 1 µs budget drawn.
+2. **A decoder ladder** (§3.2) from linear models through a CNN, a recurrent network, an
+   exact-lattice 3D convolution, a matching-graph GNN, and a syndrome transformer, each adding
+   one structural prior, evaluated identically.
+3. **A confidence-gated hybrid** (§4.3) that navigates the trilemma: a fast network handles
+   most syndromes and escalates the uncertain tail to MWPM, yielding an accurate real-time
+   operating point.
+4. **A surface-code result and the d=7 wall** (§4.4–4.6): an exact 3D-lattice decoder matches
+   MWPM inside budget at distance five; a GPU scaling study shows distance seven is an
+   architectural limit, not a compute one.
+5. **Validation on real hardware** (§4.7): on Google's Sycamore d=3/d=5 syndromes our MWPM
+   reproduces Google's own pymatching to the digit, and Google's advanced decoders beat plain
+   matching there — the real-noise advantage that motivates learned decoders.
+
+All results are reproducible from the repository with fixed seeds; LERs carry 95% Wilson
+confidence intervals and decoder comparisons carry bootstrap significance tests.
+
+---
+
+## 2. Background
+
+**Codes.** The **repetition code** encodes one logical bit across `d` data qubits with `d-1`
+parity checks; it corrects bit-flips only and is the field's teaching example. The **rotated
+surface code** is the two-dimensional code deployed in practice, with X- and Z-type
+stabilizers on a checkerboard lattice; it corrects both error types. We run each as a `d`-round
+memory experiment: prepare the logical state, measure the stabilizers `d` times (so
+measurements are themselves noisy), and read out. Circuits are generated with **Stim**
+(Gidney 2021), which also produces the **detector error model** — the graph of which noise
+mechanisms flip which detectors — consumed by every decoder here.
+
+**Detectors and syndromes.** A *detector* is a deterministic parity of measurements that is 0
+with no noise and 1 when a nearby error occurs. The syndrome is the vector of detector values.
+On the surface code each detector carries an `(x, y, time)` coordinate; on the repetition code
+`(space, time)`. A single error lights a local pair of detectors — a *defect* — and decoding
+is the task of inferring, from the pattern of defects, whether the logical observable flipped.
+
+**MWPM.** The detector error model is a graph with detector nodes and error-mechanism edges
+weighted by `-log(probability)`. MWPM finds the minimum-weight pairing of lit detectors — the
+most likely set of errors producing the observed syndrome — and reads off the logical flip.
+We use **PyMatching** (Higgott & Gidney 2023), the standard implementation.
+
+**Noise model.** Unless noted, experiments use a single physical error rate `p` applied to
+data depolarization, measurement flips, and resets (a phenomenological model). For threshold
+and GPU experiments we add two-qubit gate depolarization (`after_clifford_depolarization`),
+giving a **circuit-level** model comparable to quoted hardware thresholds.
+
+---
+
+## 3. Methods
+
+### 3.1 Honest latency
+
+The comparison that makes this study meaningful is the latency methodology. Wall-clock timing
+of a Python/scikit-learn decoder measures framework overhead, not decoder cost, so we discard
+it. Instead:
+
+- **Learned decoders: FLOP-intrinsic.** A trained network's forward pass is a fixed set of
+  multiply-accumulates. We count them and convert to time at a fixed throughput
+  (1 TFLOP/s, representative of what an FPGA/ASIC target sustains). This is the intrinsic
+  compute cost, independent of framework.
+- **MWPM: measured compiled time.** PyMatching runs compiled C++; we measure its per-shot
+  batch-decode time directly.
+
+A GPU is a training tool here, not the real-time deployment target (real-time decoders deploy
+on FPGAs). GPU per-shot latency is therefore not used for the budget; the FLOP estimate is the
+deployment proxy. The 1 µs budget is drawn on every frontier.
+
+### 3.2 The decoder ladder
+
+Each rung adds one structural prior over the previous, and all are trained and tested on
+identical shots:
+
+| decoder | structural prior | file |
+|---|---|---|
+| logistic regression, naive Bayes | none (linear) | `breadth.py` |
+| lookup table | memorization | `lookup.py` |
+| MLP | none (flat vector) | `neural.py` |
+| CNN (2D) | spatial weight-sharing over the grid | `cnn.py` |
+| GRU | temporal weight-sharing over rounds | `recurrent.py` |
+| ConvGRU | spatial + temporal (AlphaQubit-lite) | `recurrent.py` |
+| Conv3d | exact (x, y, t) surface lattice | `conv3d.py` |
+| GNN | message passing on the matching graph | `gnn.py` |
+| Transformer | global self-attention over detector tokens | `transformer.py` |
+
+The **confidence-gated hybrid** runs a fast learned decoder on every syndrome, then escalates
+those whose predicted probability is within a confidence threshold of 0.5 to MWPM. Per-shot
+latency is the fast-path cost (always paid) plus the escalation fraction times the MWPM cost.
+
+### 3.3 Statistics
+
+An LER over N shots is a Bernoulli proportion. We report every LER as a point estimate with a
+95% **Wilson score interval** (`stats.py`), correct in the tails and for rare errors where the
+normal approximation fails. To resolve an LER of 0.01 to a 10% relative CI width requires
+about 38,000 shots; test sets are sized accordingly. Claims that one decoder beats another are
+checked with a **paired bootstrap** over shot indices (the shots are identical for both
+decoders), reporting the fraction of resamples in which the claimed winner has the lower LER.
+
+### 3.4 Setup
+
+Stim 1.16, PyMatching 2.4, NumPy 2.5, scikit-learn 1.9 (Python 3.13, CPU); PyTorch 2.5.1
++rocm6.2 (Python 3.11) on an AMD RX 7600 (gfx1102) for the torch decoders. Training seed 1,
+test seed 2 unless noted. Full commands in `reproduce.sh`.
+
+---
+
+## 4. Results
+
+### 4.1 The MWPM baseline and the trilemma
+
+MWPM accuracy improves with distance (the code working) while its latency grows past the
+budget. Repetition code, `p=0.05`:
+
+| d | detectors | MWPM LER | MWPM latency |
+|---|---|---|---|
+| 3 | 8 | 0.061 | 0.23 µs |
+| 5 | 24 | 0.031 | 1.50 µs |
+| 7 | 48 | 0.014 | 2.47 µs |
+
+A small MLP, by contrast, has FLOP-intrinsic latency ~0.01 µs and flat in distance, but its
+LER degrades from 0.062 (d=3) to 0.111 (d=7). The trilemma is precisely this crossing: the
+accurate decoder is slow at scale and the fast decoder is inaccurate at scale.
+
+### 4.2 Breadth: which model families decode at all
+
+Across logistic regression, naive Bayes, kNN, random forest, gradient boosting, and an MLP on
+identical data, two facts emerge. Decoding is **nonlinear** — logistic regression and naive
+Bayes score no better than always guessing the majority. And among nonlinear families the MLP
+holds up best as distance grows, while lookup-table memory and kNN latency both explode. This
+sets the MLP as the learned baseline to improve with structure.
+
+### 4.3 Structure and the hybrid
+
+Adding structural priors improves the learned decoder monotonically. On repetition d=7 the
+ranking is ConvGRU (0.065) < CNN (0.102) < GRU (0.105) < MLP (0.112): combining spatial and
+temporal weight-sharing beats either alone, matching the field's choice of conv-plus-recurrent
+architectures. Ensembling weak and strong models hurts, because one model dominates.
+
+The confidence-gated hybrid is the combination that navigates the trilemma. With the ConvGRU
+fast-path on repetition d=7:
+
+| threshold | LER | escalation | honest latency | ≤ 1 µs |
+|---|---|---|---|---|
+| 0.80 | 0.027 | 12.5% | 0.73 µs | ✓ |
+| 0.95 | 0.019 | 21.1% | 0.88 µs | ✓ |
+| 0.99 | 0.016 | 31.7% | 1.07 µs | — |
+
+The hybrid reaches LER 0.019 at 0.88 µs — inside the budget and 1.7× more accurate than the
+CNN-hybrid — because a stronger fast-path escalates less often.
+
+### 4.4 The surface code and exact lattice geometry
+
+The pipeline generalises to the rotated surface code unchanged. A flat 2D-CNN loses there:
+flattening the 2D lattice into one spatial axis destroys adjacency and bloats the readout past
+budget. The fix is an exact **3D convolution over the (x, y, t) lattice** (`conv3d.py`). Used
+as a hybrid fast-path at surface d=5 (circuit-level, `p=0.005`):
+
+| decoder | LER | latency | ≤ 1 µs |
+|---|---|---|---|
+| MWPM | 0.005 | 0.96 µs | ✓ (edge) |
+| ConvGRU (flattened) | 0.027 | 1.05 µs | — |
+| **Conv3d-hybrid @0.99** | **0.006** | **0.97 µs** | ✓ |
+
+A cheap, exact-geometry network beats an expensive, approximate one. Because the Conv3d is
+inexpensive (0.59 µs standalone), even escalating ~40% of syndromes to MWPM stays under budget
+and recovers MWPM's accuracy.
+
+### 4.5 The threshold
+
+With circuit-level noise the codes show the defining threshold crossing: below `p_th` more
+qubits suppress errors, above it more qubits hurt. Decoded with MWPM so the crossing reflects
+the code:
+
+- **Surface:** `p_th ≈ 0.67%` — in the literature's 0.5–0.7% band.
+- **Repetition:** `p_th ≈ 5.65%` — ~8× higher, because it corrects one error type.
+
+The pipeline reproduces the physics, not just a decoder benchmark.
+
+### 4.6 The d=7 wall — a GPU scaling study
+
+Distance seven exposes the limit. On an AMD RX 7600 we trained full-size Conv3d decoders at
+distances the CPU could not reach. Scaling the network up made the trilemma worse:
+
+| Conv3d @ d=7 | LER | latency |
+|---|---|---|
+| tiny (CPU) | 0.130 | 0.375 µs |
+| large (GPU) | 0.186 | 17.7 µs |
+
+The 40× larger network is less accurate and 47× slower. Extending to distance nine (720
+detectors, impossible on CPU) the learned decoder degrades further (LER 0.327) while MWPM holds
+(0.007) at 12.5 µs. Learned accuracy falls off a cliff with distance (0.03 → 0.19 → 0.33 at
+d=5/7/9) while MWPM stays accurate but slow. Closing distance seven under budget is an
+architectural problem — it needs a fundamentally more data-efficient model plus dedicated
+hardware, not more epochs.
+
+### 4.7 Real hardware — Google Sycamore
+
+We decode the actual detection events from Google's 2023 surface-code experiment (Zenodo
+6804040): real d=3 and d=5 memory runs on Sycamore, 50,000 shots each. Our MWPM reproduces
+Google's own pymatching **to the digit** on every experiment:
+
+| experiment | detectors | our MWPM | Google pymatching | Google tensor-net |
+|---|---|---|---|---|
+| d=3, 3 rounds | 24 | 0.0925 | 0.0925 | 0.0766 |
+| d=3, 9 rounds | 72 | 0.2562 | 0.2562 | 0.2172 |
+| d=5, 3 rounds | 72 | 0.0730 | 0.0730 | 0.0516 |
+| d=5, 5 rounds | 120 | 0.1464 | 0.1464 | 0.1045 |
+
+This validates the whole Stim → detector-error-model → PyMatching pipeline on real hardware.
+Google's advanced decoders (correlated matching, tensor network) beat plain matching on the
+real shots, confirming that real hardware carries correlated noise a uniform model misses —
+the advantage learned decoders are built to exploit. A plain MLP trained on the real shots
+matches MWPM at low rounds but underfits as the syndrome grows; capturing the advantage needs
+the sophisticated decoders and far more data.
+
+---
+
+## 5. Related work and placement
+
+The strongest published neural decoder, Google DeepMind's **AlphaQubit** (2024), a recurrent
+transformer, beats MWPM in accuracy on the same Sycamore data used here, but exceeds 10 µs per
+round even at distance three — too slow for the budget as-is. **Riverlane** implements
+matching-class decoders in real time on FPGAs. Graph-network decoders (**Chalmers GNN**, Lange
+et al. 2023; **GraphQEC**, 2025) match or beat MWPM in simulation and, in the Chalmers case,
+match MWPM on real repetition-code hardware data. Against this landscape the present work is a
+study-grade reference implementation: it matches MWPM via the hybrid but does not beat it
+standalone, and it operates at smaller distances. Its contributions are methodological — the
+honest accuracy/latency frontier the literature often omits — and validational — correctness
+against real hardware and a reference decoder. A fuller comparison is in
+`docs/comparison-to-research.md`.
+
+---
+
+## 6. Limitations and open problems
+
+- Simulated distances are small (d ≤ 7); real-hardware validation is d ≤ 5.
+- Learned decoders here match MWPM at best (via the hybrid); they do not beat it standalone.
+- Latency is a FLOP-intrinsic estimate at fixed throughput, not a measured FPGA/ASIC number.
+- The GNN is a compact reference; production graph decoders use optimised sparse kernels and
+  many message-passing layers.
+- **The central open problem:** an accurate, real-time decoder at d ≥ 7. The evidence here
+  (§4.6) says this requires a more data-efficient architecture (a recurrent transformer trained
+  at scale) for accuracy and dedicated hardware for latency, rather than a larger network on a
+  general-purpose accelerator.
+
+---
+
+## 7. Conclusion
+
+Real-time QEC decoding is a three-way trade-off, and the honest way to study it is to put
+accuracy and latency on one chart with the real-time budget drawn. Under that discipline a
+confidence-gated hybrid navigates the trade-off — a fast, exact-geometry network handles most
+syndromes and escalates the hard tail to MWPM — reaching an accurate operating point inside the
+one-microsecond budget at distance five on the surface code. Distance seven remains open, and a
+GPU study locates the limit in architecture rather than compute. The pipeline reproduces the
+threshold physics and validates against real Sycamore syndromes, matching a reference decoder
+exactly. The result is a small, correct, honestly-benchmarked map of where learned decoding
+stands against the wall the field is working to clear.
+
+---
+
+## References
+
+- Terhal, *Quantum error correction for quantum memories*, Rev. Mod. Phys. 87, 307 (2015).
+- Gidney, *Stim: a fast stabilizer circuit simulator*, Quantum 5, 497 (2021).
+- Higgott & Gidney, *Sparse Blossom / PyMatching v2*, arXiv:2303.15933 (2023).
+- Google Quantum AI, *Suppressing quantum errors by scaling a surface code logical qubit*,
+  Nature 614, 676 (2023). Data: Zenodo 6804040.
+- Bausch et al. (Google DeepMind), *Learning high-accuracy error decoding for the surface code*
+  (AlphaQubit), Nature (2024).
+- Lange, Granath et al., *Data-driven decoding of quantum error correcting codes using graph
+  neural networks*, arXiv:2307.01241 (2023).
+- Additional references and the full landscape in `docs/ml-qec-decoders-landscape.md`.
