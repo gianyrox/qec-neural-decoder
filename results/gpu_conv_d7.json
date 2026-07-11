@@ -1,0 +1,70 @@
+{
+  "device": "cuda",
+  "kind": "surface",
+  "noise": "circuit-level",
+  "distance": 7,
+  "p": 0.005,
+  "detectors": 336,
+  "train_shots": 120000,
+  "epochs": 30,
+  "budget_us": 1.0,
+  "mwpm": {
+    "ler": 0.01033,
+    "latency_us": 5.3223
+  },
+  "conv3d": {
+    "ler": 0.18607,
+    "latency_us": 17.7441,
+    "params": 1587361,
+    "channels": [
+      16,
+      32
+    ],
+    "head": 96,
+    "train_s": 658.2
+  },
+  "hybrid": [
+    {
+      "threshold": 0.5,
+      "logical_error_rate": 0.13753,
+      "escalation": 0.1253,
+      "honest_latency_us": 18.4109
+    },
+    {
+      "threshold": 0.6,
+      "logical_error_rate": 0.1314,
+      "escalation": 0.1393,
+      "honest_latency_us": 18.4853
+    },
+    {
+      "threshold": 0.7,
+      "logical_error_rate": 0.12443,
+      "escalation": 0.1569,
+      "honest_latency_us": 18.579
+    },
+    {
+      "threshold": 0.8,
+      "logical_error_rate": 0.11583,
+      "escalation": 0.1781,
+      "honest_latency_us": 18.692
+    },
+    {
+      "threshold": 0.9,
+      "logical_error_rate": 0.1052,
+      "escalation": 0.2097,
+      "honest_latency_us": 18.86
+    },
+    {
+      "threshold": 0.95,
+      "logical_error_rate": 0.09627,
+      "escalation": 0.2378,
+      "honest_latency_us": 19.0097
+    },
+    {
+      "threshold": 0.99,
+      "logical_error_rate": 0.07853,
+      "escalation": 0.299,
+      "honest_latency_us": 19.3356
+    }
+  ]
+}

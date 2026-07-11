@@ -63,6 +63,9 @@ python -m src.surface_deep       # exact (x,y,t) Conv3d-hybrid on the surface co
 python -m src.threshold surface  # threshold plot (circuit-level noise): p_th ≈ 0.67%
 python -m src.gnn_bench          # matching-graph GNN (the field's architecture)
 python -m src.hardware <folder>  # decode REAL Google Sycamore syndromes (Zenodo 6804040)
+
+# GPU (AMD ROCm): consumer RDNA3 needs the gfx override
+HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.gpu_conv   # full-size Conv3d at d=7/d=9
 ```
 
 Every command writes JSON + a PNG to `results/`. Swap the code with one argument:
@@ -109,8 +112,9 @@ Support: `code.py` (Stim circuits — repetition + surface, one dispatcher), `si
 - **d=7 surface is the honest frontier** — MWPM is unusable real-time (3.24 µs) and no cheap-enough fast-path yet keeps escalation low enough to recover its accuracy under budget. Named, not hidden.
 - **A matching-graph GNN is the field's architecture** — it learns only after positional encodings + edge weights, and a small CPU reference does not beat the tuned Conv3d or close d=7. The real GNN decoders need scale and engineered kernels. Architecture right, toy implementation not enough.
 - **Validated on real Sycamore hardware** — our MWPM reproduces Google's own pymatching to the digit on real d=3/d=5 syndromes, and Google's correlated/tensor-network decoders beat plain matching there, confirming the real-noise advantage that motivates ML decoders.
+- **d=7 is an architectural wall, confirmed on GPU** — scaling the Conv3d up on a real GPU (RX 7600, ROCm) makes it *worse and slower* (0.19 @ 17.7 µs vs the tiny 0.13 @ 0.4 µs). MWPM's latency grows to 5.3 µs (d=7) and 12.5 µs (d=9). Closing d≥7 under budget needs AlphaQubit-class architecture + FPGA hardware, not more epochs.
 
-Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md).
+Full tables and the reasoning in [`FINDINGS.md`](FINDINGS.md). How this sits against the published literature (AlphaQubit, GNN decoders, Riverlane, …): [`docs/comparison-to-research.md`](docs/comparison-to-research.md).
 
 ---
 

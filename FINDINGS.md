@@ -486,6 +486,70 @@ the Sycamore processor, 50,000 shots each. `python -m src.hardware <folder>`.
 
 ---
 
+## 15. GPU scaling — does more model + more data close d=7? (No — the wall is architectural)
+
+The CPU forced tiny nets and small data, which left an obvious question: was d=7 open only
+because we were compute-limited? We put torch on the local **AMD RX 7600 (ROCm 6.2, gfx1102,
+`HSA_OVERRIDE_GFX_VERSION=11.0.0`)** and trained full-size Conv3d decoders on the surface
+code with circuit-level noise, at distances the CPU could not reach.
+`HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.gpu_conv`.
+
+**The MWPM real-time gap widens fast** (circuit-level, measured):
+
+| d | detectors | MWPM LER | MWPM latency | vs 1 µs budget |
+|---|---|---|---|---|
+| 3 | 24 | — | ~0.14 µs | ✅ |
+| 5 | 120 | 0.005 | ~1.0 µs | ✅ (edge) |
+| 7 | 336 | 0.010 | **5.3 µs** | ❌ 5× over |
+| 9 | 720 | 0.007 | **12.5 µs** | ❌ 12× over |
+
+**A full-size Conv3d at d=7 is worse AND slower** (`results/gpu_conv_d7.json`, GPU):
+
+| Conv3d @ d=7 | LER | latency | params |
+|---|---|---|---|
+| tiny (2,4), CPU (§11) | 0.130 | 0.375 µs | 49k |
+| **big (16,32,head96), GPU** | **0.186** | **17.7 µs** | 1.59M |
+
+The 40× bigger net is *less* accurate (undertrained and/or plateaued) and **47× slower** —
+its FC head + wide conv blow the FLOP budget to 17.7 µs. Every hybrid threshold sits at
+18-19 µs (18× over budget).
+
+**We reached d=9** (720 detectors — impossible on CPU; the (16,32) conv OOMs the 8 GB card at
+batch 1024, so a leaner (8,16) conv). It is even worse: **Conv3d 0.327 @ 8.9 µs** vs MWPM
+0.007 @ 12.5 µs, best hybrid 16.8 µs — all far over budget. The neural accuracy **degrades
+with distance while MWPM holds**:
+
+| d | MWPM LER | Conv3d LER | Conv3d latency |
+|---|---|---|---|
+| 5 | 0.005 | 0.031 | ~1 µs |
+| 7 | 0.010 | 0.186 | 17.7 µs |
+| 9 | 0.007 | **0.327** | 8.9 µs |
+
+The learned decoder falls off a cliff (0.03 → 0.19 → 0.33) as the code grows; MWPM stays near
+0.5-1% but its latency climbs past 12 µs. The vise tightens with distance — exactly the regime
+where a *fundamentally* better architecture (not a bigger conv) is required.
+
+**Insights (the honest verdict of the GPU experiment):**
+- **Scaling the Conv3d up does not close d=7 — it makes the trilemma worse.** More channels
+  = more FLOPs = more latency, with no accuracy gain. Cheap-but-weak (tiny conv, 0.13 @ 0.4 µs)
+  and big-but-slow (0.19 @ 17.7 µs) are two ends of the same vise; neither is accurate AND
+  real-time at d≥7.
+- **The GPU confirms the frontier is architectural, not compute.** Closing d≥7 under 1 µs is
+  not a "train a bigger net" problem. It needs the field's actual answer: a fundamentally more
+  data-efficient architecture (AlphaQubit's recurrent transformer, pretrained on enormous
+  data) for accuracy, and dedicated FPGA/ASIC hardware for latency — neither of which is "more
+  epochs on a consumer GPU."
+- **The GPU is a training tool, not the real-time target.** GPU per-shot latency is irrelevant
+  to the 1 µs budget (real-time decoders deploy on FPGAs). The FLOP-intrinsic estimate remains
+  the honest deployment proxy — and it says a bigger conv is strictly worse.
+- Practical ROCm notes: consumer RDNA3 needs `HSA_OVERRIDE_GFX_VERSION=11.0.0`; first Conv3d
+  pays a slow MIOpen kernel-compile then caches; d=9 needs `PYTORCH_HIP_ALLOC_CONF=expandable_segments:True`
+  and a small batch to fit 8 GB. The hand-rolled GNN was dropped from the GPU sweep — its
+  index_add message passing is too slow to train at scale even on GPU, and it already lost to
+  the Conv3d (§13).
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
@@ -528,6 +592,11 @@ the Sycamore processor, 50,000 shots each. `python -m src.hardware <folder>`.
     tensor-network beat plain matching on the real shots — proof the real-noise advantage
     exists — while a plain MLP matches MWPM only at low rounds. Capturing the real-data
     advantage needs the sophisticated decoders, not a vanilla net.
+16. **The d=7 wall is architectural, not compute.** Given a real GPU (RX 7600, ROCm), a
+    full-size Conv3d at d=7 is *worse and slower* than the tiny one (0.19 @ 17.7 µs vs
+    0.13 @ 0.4 µs) — scaling up makes the trilemma worse. MWPM's latency meanwhile grows to
+    5.3 µs (d=7) and 12.5 µs (d=9). Closing d≥7 under budget needs AlphaQubit-class
+    architecture + FPGA hardware, not more epochs on a consumer GPU.
 
 **Next / open:** close surface d=7 under budget — needs a fast-path that is *both* cheap and
 MWPM-accurate (larger nets on real accelerators, a GNN on the matching graph, or
