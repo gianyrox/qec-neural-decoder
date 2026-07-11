@@ -52,8 +52,9 @@ MWPM sits in the accurate-but-slow corner; a small net sits in the fast-but-less
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt
 
+python -m pytest tests/ -q       # core correctness tests (codes, MWPM, stats, decoders)
 python -m src.benchmark          # MWPM vs learned decoders on ONE accuracy/latency chart
 python -m src.breadth            # many model families (linear→trees→MLP) ranked, same data
 python -m src.combine            # ensembling + the confidence-gated hybrid

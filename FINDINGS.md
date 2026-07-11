@@ -550,6 +550,43 @@ where a *fundamentally* better architecture (not a bigger conv) is required.
 
 ---
 
+## 16. The syndrome transformer — expressiveness buys accuracy, not latency
+
+The GPU study (§15) said scaling a Conv3d does not help; the field's answer is a different
+*architecture*, AlphaQubit's recurrent transformer. We built a compact version
+(`src/transformer.py`): each detector is a token carrying its syndrome bit plus a learned
+positional embedding of its real `(x, y, t)` coordinate, a stack of transformer-encoder layers
+mixes the tokens with global self-attention, and a mean-pool head reads the flip. Self-attention
+lets a defect and its far-away partner (the ends of a logical-flipping error chain) interact in
+one hop, instead of many conv/message-passing steps. All numbers carry 95% Wilson CIs and the
+Transformer-vs-Conv3d comparison carries a paired bootstrap (`src/stats.py`); surface code,
+circuit-level noise, `p=0.005`. `python -m src.transformer_bench`.
+
+**Surface d=5 (120 detectors):**
+
+| decoder | LER (95% CI) | latency | params |
+|---|---|---|---|
+| MWPM | 0.0145 [0.0134, 0.0157] | 1.66 µs | — |
+| Conv3d | 0.0839 [0.0812, 0.0866] | 1.92 µs | 170k |
+| **Transformer** | **0.0765 [0.0739, 0.0791]** | **34.7 µs** | 105k |
+
+**Insights:**
+- **The transformer is significantly more accurate than the Conv3d** — the CIs do not overlap,
+  and in a paired bootstrap over the identical test shots the transformer had the lower LER in
+  **2000 of 2000 resamples** (P = 1.000, ΔLER −0.0074). Expressiveness helps: global attention
+  decodes better than a local convolution. This is the architectural lever §15 pointed to.
+- **It buys that accuracy at ruinous latency.** At 34.7 µs the transformer is 18× slower than
+  the Conv3d and 35× over the 1 µs budget — attention is O(tokens²). This is the AlphaQubit
+  profile exactly: the most accurate learned decoder is far too slow for real time as-is.
+- **Neither learned decoder approaches MWPM** at d=5 (0.0145) on this circuit-level noise —
+  the transformer narrows the learned-decoder gap, it does not close the gap to matching.
+- Training cost is real too: the d=5 transformer took ~17 min on the RX 7600 vs ~5 min for the
+  Conv3d, and attention memory/compute grows with detector count.
+
+<!-- d=7 transformer result appended when the run completes -->
+
+---
+
 ## Running conclusions
 
 1. Decoding is nonlinear; linear models are useless.
