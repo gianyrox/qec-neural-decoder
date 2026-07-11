@@ -227,8 +227,8 @@ With circuit-level noise the codes show the defining threshold crossing: below `
 qubits suppress errors, above it more qubits hurt. Decoded with MWPM so the crossing reflects
 the code:
 
-- **Surface:** `p_th ≈ 0.67%` — in the literature's 0.5–0.7% band.
-- **Repetition:** `p_th ≈ 5.65%` — ~8× higher, because it corrects one error type.
+- **Surface:** `p_th ~ 0.67%` — in the literature's 0.5–0.7% band.
+- **Repetition:** `p_th ~ 5.65%` — ~8× higher, because it corrects one error type.
 
 The pipeline reproduces the physics, not just a decoder benchmark.
 

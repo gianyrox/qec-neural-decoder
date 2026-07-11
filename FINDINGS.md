@@ -189,7 +189,7 @@ is a genuine accurate-and-real-time point. That is the trilemma navigated.
 
 Everything above is the repetition code (1D). The code every FTQC company actually runs is
 the **rotated surface code** (2D, X/Z stabilizers, detectors carry `(x, y, time)`
-coordinates). The whole pipeline generalizes by construction — `build_code("surface", …)`
+coordinates). The whole pipeline generalizes by construction — `build_code("surface", ...)`
 swaps the Stim circuit and nothing else changes: MWPM, the breadth sweep, the structured
 features, the CNN, and the hybrid all run unmodified. `grid_layout` was made
 dimension-agnostic (last coord = time, remaining coords = flattened space).
@@ -396,10 +396,10 @@ above it, more qubits make it worse. So LER-vs-`p` curves for several distances 
 | 0.7% | 0.0324 | 0.0356 | 0.0347 | ← the crossing |
 | 1.0% | 0.0586 | 0.0828 | **0.1045** | ← above: larger d loses |
 
-**Estimated threshold `p_th ≈ 0.67%`** — squarely in the literature's ~0.5–0.7% band for
+**Estimated threshold `p_th ~ 0.67%`** — squarely in the literature's ~0.5–0.7% band for
 uniform circuit-level depolarizing noise on the rotated surface code.
 
-**Repetition code** (`results/threshold_repetition.png`): **`p_th ≈ 5.65%`** — crossing
+**Repetition code** (`results/threshold_repetition.png`): **`p_th ~ 5.65%`** — crossing
 between p=5% (0.123/0.117/0.110, d=7 still best) and p=7% (0.196/0.220/0.236, inverted).
 
 **Insights:**
@@ -580,7 +580,7 @@ where a *fundamentally* better architecture (not a bigger conv) is required.
     (3.24 µs), and no under-budget hybrid recovers its accuracy — the cheap fast-path is too
     weak and escalation gets too expensive. This is the open problem the field works on.
 13. **The pipeline reproduces the defining physics.** With circuit-level noise the codes show
-    a clean threshold crossing — surface `p_th ≈ 0.67%`, repetition `≈ 5.65%` — both in the
+    a clean threshold crossing — surface `p_th ~ 0.67%`, repetition `~ 5.65%` — both in the
     literature range. The repetition code tolerates ~8× more noise because it fights only
     bit-flips; the surface code pays threshold to correct both X and Z.
 14. **A naive GNN is not enough.** The matching-graph GNN learns only after positional
