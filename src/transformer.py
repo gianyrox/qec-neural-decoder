@@ -100,7 +100,7 @@ class TransformerDecoder:
                 print(f"  epoch {ep+1}/{epochs}", flush=True)
         return self
 
-    def predict_proba1(self, detectors, batch=4096):
+    def predict_proba1(self, detectors, batch=1024):
         torch = _torch()
         self.encoder.eval(); self.head.eval()
         outs = []
