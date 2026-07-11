@@ -21,10 +21,13 @@ matching MWPM). Second, an exact three-dimensional convolution over the real (x,
 surface-code lattice outperforms a flattened approximation, and its cheap-but-exact structure
 makes it an effective hybrid fast-path. Third, at distance seven the budget becomes acute:
 scaling any single learned decoder up increases latency without recovering accuracy, and a
-GPU study confirms the gap is architectural. We validate the full pipeline on Google's real
-Sycamore experimental syndromes, where our MWPM implementation reproduces Google's own decoder
-to the digit. All logical-error-rate estimates are reported with Wilson confidence intervals,
-and decoder comparisons with paired-bootstrap significance tests.
+GPU study confirms the gap is architectural: a syndrome transformer with global self-attention
+decodes significantly more accurately than a convolution (paired bootstrap P = 1.000), but at
+35× the latency budget — expressiveness moves accuracy, not latency. We validate the full
+pipeline on Google's real Sycamore experimental syndromes, where our MWPM implementation
+reproduces Google's own decoder to the digit. All logical-error-rate estimates are reported
+with Wilson confidence intervals, and decoder comparisons with paired-bootstrap significance
+tests.
 
 ---
 
@@ -269,6 +272,31 @@ the advantage learned decoders are built to exploit. A plain MLP trained on the 
 matches MWPM at low rounds but underfits as the syndrome grows; capturing the advantage needs
 the sophisticated decoders and far more data.
 
+### 4.8 The syndrome transformer — expressiveness buys accuracy, not latency
+
+Section 4.6 located the distance-seven limit in architecture. AlphaQubit's answer is a
+transformer, so we test whether global self-attention decodes better than a local convolution.
+Each detector becomes a token carrying its syndrome bit and a learned positional embedding of
+its `(x, y, t)` coordinate; a stack of transformer-encoder layers mixes the tokens; a mean-pool
+head reads the flip. Attention lets the two ends of a logical-flipping error chain interact in
+one hop instead of many convolution steps. Surface d=5, circuit-level `p=0.005`, with 95% Wilson
+CIs and a paired bootstrap against the Conv3d over identical shots:
+
+| decoder | LER (95% CI) | latency | params |
+|---|---|---|---|
+| MWPM | 0.0145 [0.0134, 0.0157] | 1.66 µs | — |
+| Conv3d | 0.0839 [0.0812, 0.0866] | 1.92 µs | 170k |
+| **Transformer** | **0.0765 [0.0739, 0.0791]** | **34.7 µs** | 105k |
+
+The transformer is significantly more accurate than the Conv3d: the confidence intervals do
+not overlap, and in a paired bootstrap the transformer had the lower logical error rate in all
+2000 resamples (P = 1.000, ΔLER −0.0074). A more expressive architecture decodes better — the
+lever Section 4.6 pointed to. It costs that accuracy at 34.7 µs, 18× the Conv3d and 35× over
+budget, because attention is quadratic in the number of detectors. This is the AlphaQubit
+profile: the most accurate learned decoder is far too slow for real time as-is, and neither
+learned decoder approaches MWPM's accuracy at this noise level. Expressiveness moves accuracy,
+it does not move latency.
+
 ---
 
 ## 5. Related work and placement
@@ -308,10 +336,12 @@ accuracy and latency on one chart with the real-time budget drawn. Under that di
 confidence-gated hybrid navigates the trade-off — a fast, exact-geometry network handles most
 syndromes and escalates the hard tail to MWPM — reaching an accurate operating point inside the
 one-microsecond budget at distance five on the surface code. Distance seven remains open, and a
-GPU study locates the limit in architecture rather than compute. The pipeline reproduces the
-threshold physics and validates against real Sycamore syndromes, matching a reference decoder
-exactly. The result is a small, correct, honestly-benchmarked map of where learned decoding
-stands against the wall the field is working to clear.
+GPU study locates the limit in architecture rather than compute: a self-attention transformer
+decodes measurably better than a convolution but far too slowly, so expressiveness moves
+accuracy without moving latency. The pipeline reproduces the threshold physics and validates
+against real Sycamore syndromes, matching a reference decoder exactly. The result is a small,
+correct, honestly-benchmarked map of where learned decoding stands against the wall the field
+is working to clear.
 
 ---
 
