@@ -583,7 +583,32 @@ circuit-level noise, `p=0.005`. `python -m src.transformer_bench`.
 - Training cost is real too: the d=5 transformer took ~17 min on the RX 7600 vs ~5 min for the
   Conv3d, and attention memory/compute grows with detector count.
 
-<!-- d=7 transformer result appended when the run completes -->
+**Surface d=7 (336 detectors) — the d=5 win does NOT transfer:**
+
+| decoder | LER (95% CI) | latency | params |
+|---|---|---|---|
+| MWPM | 0.0101 [0.0091, 0.0111] | 5.12 µs | — |
+| Conv3d | 0.2038 [0.1999, 0.2078] | 4.55 µs | 397k |
+| Transformer | 0.2646 [0.2603, 0.2689] | 152.9 µs | 105k |
+
+At d=7 the **same compact transformer is significantly *worse* than the Conv3d** — ΔLER +0.061,
+and in the paired bootstrap the transformer had the lower LER in **0 of 2000 resamples**
+(P = 0.000). Two things flip it:
+- **It does not scale.** Fixed at 105k params / 3 layers / mean-pool, the transformer is
+  under-parameterized for 336 tokens (vs 120 at d=5), and averaging over ~3× more tokens dilutes
+  the defect signal. It needs to grow with the code; it did not, so it fell behind the Conv3d
+  (which we did grow to 397k here).
+- **Latency explodes quadratically.** 34.7 µs (d=5) → 152.9 µs (d=7), 153× over budget, because
+  attention is O(tokens²). The transformer took 71 min to train at d=7 on the RX 7600.
+
+**The honest lesson:** a small architecture swap is not a free win. The transformer's d=5
+advantage is *size- and data-dependent* — a fixed compact transformer hits the same wall the
+Conv3d does at d=7, and worse on latency. AlphaQubit's real accuracy comes from a much larger
+model plus massive pretraining; you cannot get it from a 100k-parameter attention stack on Stim
+data. This sharpens §15: closing d=7 is about *scale and data*, and even then latency (attention
+is quadratic) keeps the transformer out of the real-time budget.
+
+`python -m src.transformer_bench` · `results/transformer_d{5,7}.json`
 
 ---
 
@@ -634,6 +659,12 @@ circuit-level noise, `p=0.005`. `python -m src.transformer_bench`.
     0.13 @ 0.4 µs) — scaling up makes the trilemma worse. MWPM's latency meanwhile grows to
     5.3 µs (d=7) and 12.5 µs (d=9). Closing d≥7 under budget needs AlphaQubit-class
     architecture + FPGA hardware, not more epochs on a consumer GPU.
+17. **A transformer's advantage is size-dependent, and its latency is quadratic.** Global
+    self-attention beats the Conv3d significantly at d=5 (bootstrap P=1.000) but a *fixed*
+    compact transformer *loses* to the Conv3d at d=7 (P=0.000) — it does not scale with the
+    code, and its latency explodes 34.7 µs → 152.9 µs. A small architecture swap is not a free
+    win; AlphaQubit's accuracy needs a much larger model + massive pretraining, and even then
+    attention stays out of the real-time budget.
 
 **Next / open:** close surface d=7 under budget — needs a fast-path that is *both* cheap and
 MWPM-accurate (larger nets on real accelerators, a GNN on the matching graph, or

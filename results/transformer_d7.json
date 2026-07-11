@@ -1,0 +1,46 @@
+{
+  "device": "cuda",
+  "kind": "surface",
+  "noise": "circuit-level",
+  "distance": 7,
+  "p": 0.005,
+  "detectors": 336,
+  "train_shots": 120000,
+  "test_shots": 40000,
+  "epochs": 30,
+  "mwpm": {
+    "ler": 0.010075,
+    "lo": 0.009142,
+    "hi": 0.011102,
+    "n": 40000,
+    "errors": 403,
+    "latency_us": 5.124
+  },
+  "conv3d": {
+    "ler": 0.203775,
+    "lo": 0.199856,
+    "hi": 0.207751,
+    "n": 40000,
+    "errors": 8151,
+    "latency_us": 4.5467,
+    "params": 397009,
+    "train_s": 687.8
+  },
+  "transformer": {
+    "ler": 0.2646,
+    "lo": 0.2603,
+    "hi": 0.268945,
+    "n": 40000,
+    "errors": 10584,
+    "latency_us": 152.9448,
+    "params": 105025,
+    "flops": 152944768,
+    "train_s": 4280.0
+  },
+  "transformer_vs_conv3d": {
+    "ler_a": 0.2646,
+    "ler_b": 0.2038,
+    "delta": 0.0608,
+    "p_a_better": 0.0
+  }
+}

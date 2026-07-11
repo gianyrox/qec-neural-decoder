@@ -20,14 +20,15 @@ one-microsecond budget (surface code distance five: logical error rate 0.006 at 
 matching MWPM). Second, an exact three-dimensional convolution over the real (x, y, t)
 surface-code lattice outperforms a flattened approximation, and its cheap-but-exact structure
 makes it an effective hybrid fast-path. Third, at distance seven the budget becomes acute:
-scaling any single learned decoder up increases latency without recovering accuracy, and a
-GPU study confirms the gap is architectural: a syndrome transformer with global self-attention
-decodes significantly more accurately than a convolution (paired bootstrap P = 1.000), but at
-35× the latency budget — expressiveness moves accuracy, not latency. We validate the full
-pipeline on Google's real Sycamore experimental syndromes, where our MWPM implementation
-reproduces Google's own decoder to the digit. All logical-error-rate estimates are reported
-with Wilson confidence intervals, and decoder comparisons with paired-bootstrap significance
-tests.
+scaling any single learned decoder up increases latency without recovering accuracy. A syndrome
+transformer with global self-attention decodes significantly more accurately than a convolution
+at distance five (paired bootstrap P = 1.000), but a fixed compact transformer loses that
+advantage at distance seven (P = 0.000) while its attention latency grows quadratically past
+150× the budget — the architectural gain is size- and data-dependent, and expressiveness does
+not move latency. We validate the full pipeline on Google's real Sycamore experimental
+syndromes, where our MWPM implementation reproduces Google's own decoder to the digit. All
+logical-error-rate estimates are reported with Wilson confidence intervals, and decoder
+comparisons with paired-bootstrap significance tests.
 
 ---
 
@@ -284,18 +285,28 @@ CIs and a paired bootstrap against the Conv3d over identical shots:
 
 | decoder | LER (95% CI) | latency | params |
 |---|---|---|---|
-| MWPM | 0.0145 [0.0134, 0.0157] | 1.66 µs | — |
-| Conv3d | 0.0839 [0.0812, 0.0866] | 1.92 µs | 170k |
-| **Transformer** | **0.0765 [0.0739, 0.0791]** | **34.7 µs** | 105k |
+| MWPM (d=5) | 0.0145 [0.0134, 0.0157] | 1.66 µs | — |
+| Conv3d (d=5) | 0.0839 [0.0812, 0.0866] | 1.92 µs | 170k |
+| **Transformer (d=5)** | **0.0765 [0.0739, 0.0791]** | **34.7 µs** | 105k |
+| MWPM (d=7) | 0.0101 [0.0091, 0.0111] | 5.12 µs | — |
+| Conv3d (d=7) | 0.2038 [0.1999, 0.2078] | 4.55 µs | 397k |
+| Transformer (d=7) | 0.2646 [0.2603, 0.2689] | 152.9 µs | 105k |
 
-The transformer is significantly more accurate than the Conv3d: the confidence intervals do
-not overlap, and in a paired bootstrap the transformer had the lower logical error rate in all
-2000 resamples (P = 1.000, ΔLER −0.0074). A more expressive architecture decodes better — the
-lever Section 4.6 pointed to. It costs that accuracy at 34.7 µs, 18× the Conv3d and 35× over
-budget, because attention is quadratic in the number of detectors. This is the AlphaQubit
-profile: the most accurate learned decoder is far too slow for real time as-is, and neither
-learned decoder approaches MWPM's accuracy at this noise level. Expressiveness moves accuracy,
-it does not move latency.
+At distance five the transformer is significantly more accurate than the Conv3d: the CIs do not
+overlap, and in a paired bootstrap the transformer had the lower LER in all 2000 resamples
+(P = 1.000, ΔLER −0.0074). A more expressive architecture decodes better — the lever Section 4.6
+pointed to.
+
+The advantage does not survive to distance seven. The *same* compact transformer (105k
+parameters, mean-pool readout) is significantly *worse* than the Conv3d there (0.2646 vs 0.2038,
+ΔLER +0.061, P = 0.000): fixed in size it is under-parameterized for 336 tokens and averages the
+defect signal over ~3× more of them, so it falls behind a convolution we did grow. Its latency
+compounds the problem — 34.7 µs to 152.9 µs, because attention is quadratic in detector count,
+153× over budget. The reading is precise: a small architecture swap is not a free win. The
+transformer's accuracy edge is size- and data-dependent, exactly the regime where AlphaQubit's
+real result lives — a much larger model with large-scale pretraining — and even there the
+quadratic latency keeps attention out of the real-time budget. Neither learned decoder
+approaches MWPM's accuracy at this noise level.
 
 ---
 
@@ -337,8 +348,10 @@ confidence-gated hybrid navigates the trade-off — a fast, exact-geometry netwo
 syndromes and escalates the hard tail to MWPM — reaching an accurate operating point inside the
 one-microsecond budget at distance five on the surface code. Distance seven remains open, and a
 GPU study locates the limit in architecture rather than compute: a self-attention transformer
-decodes measurably better than a convolution but far too slowly, so expressiveness moves
-accuracy without moving latency. The pipeline reproduces the threshold physics and validates
+decodes measurably better than a convolution at distance five but loses that edge at distance
+seven when held at fixed size, and its quadratic latency keeps it far from real time — so the
+architectural gain is size- and data-dependent, and expressiveness never moves latency. The
+pipeline reproduces the threshold physics and validates
 against real Sycamore syndromes, matching a reference decoder exactly. The result is a small,
 correct, honestly-benchmarked map of where learned decoding stands against the wall the field
 is working to clear.
