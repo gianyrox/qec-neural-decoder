@@ -456,9 +456,16 @@ it never fires (0 flips) and falls back to a `pij`-reweighted MWPM that nudges t
 0.0018, not significant (paired-bootstrap p ≈ 0.94). On the identical shots Google's own
 correlated-matching (0.132) and tensor-network (0.109) do beat MWPM significantly (p = 1.0). The
 correlated-noise signal is real and exploitable — Google's engineered decoders capture it — but our
-compact hand-rolled GNN does not; closing that gap needs the model scale and pretraining of
-AlphaQubit/belief-matching, not a small GNN. A concrete honest negative, with the mechanism, the
-quantified gap to the decoders that do win, and the open direction named. Full synthesis and
+compact hand-rolled GNN does not. The diagnosis is sharp and worth stating: `pij` is a per-edge
+constant, identical across every shot, so as a feature it reshapes message passing (the ablation
+confirms it helps the direct GNN a lot — 0.256 vs 0.410 without it) but adds no per-shot
+discriminative signal for the residual task, which reduces to the flat-residual failure. And even
+the strongest *non-learned* consumer of the same weights — loading the `pij` DEM straight into
+PyMatching — recovers only ~1% of the ~12–28% gap, because Google's correlated-matching lives in
+the decoding *algorithm* (reweighting one matching via the complementary observable's solution),
+not in a static edge weight a network can gate on. Handing `pij` to a GNN as features was always
+going to leave most of the gap. A concrete honest negative, with the mechanism, the quantified gap,
+and the reason the obvious fix does not close it. Full synthesis and
 prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
 
 ---
