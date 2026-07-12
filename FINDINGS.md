@@ -349,6 +349,8 @@ to a clean `(T,Y,X) = (6,6,6)` grid; d=7 to `(8,8,8)`.
 - **As a hybrid fast-path it wins outright.** The exact-lattice conv gives well-calibrated
   confidence, and because it is cheap, escalating even ~40% of syndromes to MWPM **stays
   under budget**: **LER 0.0063 @ 0.974 µs — matching MWPM's 0.0054 inside the 1 µs budget.**
+  *(SUPERSEDED — see §18: this was phenomenological noise + single-seed + batched MWPM; under
+  circuit-level noise, multi-seed, and single-shot MWPM it is over budget.)*
   The flattened ConvGRU could not do this — it was already over budget standalone (1.05 µs).
 - The lesson from §8 reversed: *respecting the real 2D+time geometry* is what makes the
   surface-code hybrid work. A cheap-but-exact fast-path beats an expensive approximate one.
@@ -396,7 +398,8 @@ above it, more qubits make it worse. So LER-vs-`p` curves for several distances 
 | 0.7% | 0.0324 | 0.0356 | 0.0347 | ← the crossing |
 | 1.0% | 0.0586 | 0.0828 | **0.1045** | ← above: larger d loses |
 
-**Estimated threshold `p_th ~ 0.67%`** — squarely in the literature's ~0.5–0.7% band for
+**Estimated threshold `p_th ~ 0.67%`** *(superseded by §18: proper scaling collapse gives
+0.64% ± 0.03%, ν = 1.20 ± 0.02)* — squarely in the literature's ~0.5–0.7% band for
 uniform circuit-level depolarizing noise on the rotated surface code.
 
 **Repetition code** (`results/threshold_repetition.png`): **`p_th ~ 5.65%`** — crossing
@@ -632,6 +635,32 @@ referee escalates smarter than the net's own confidence, and a near-linear Union
 tier makes escalation cheaper. The residual MVP is the honest boundary — a *flat* learned
 decoder cannot capture real correlated noise, which is exactly why routing (not a new standalone
 net) is the productive angle. Full synthesis + go-deeper paths: `innovations/README.md`.
+
+---
+
+## 18. Hardening — corrections that supersede earlier headline claims
+
+A referee-proof pass (`docs/hardening.md`, `src/{threshold_scaling,multiseed_headlines,mwpm_gap,latency_singleshot}.py`)
+re-checked the load-bearing claims. Three supersede numbers above:
+
+- **Threshold (supersedes §12's `p_th ~ 0.67%`):** a proper finite-size scaling collapse gives
+  **`p_th = 0.64% ± 0.03%`, `ν = 1.20 ± 0.02`** — same band, now with an error bar and a critical
+  exponent. Claim survives, number tightened.
+- **"Inside the 1 µs budget" (supersedes §7 and §11):** those claims used single-seed runs, a
+  favorable phenomenological-noise setting, and **batched** MWPM latency. Under circuit-level noise,
+  5 seeds, and **single-shot** MWPM (what a real-time loop actually pays — 1.5–16× the batched
+  number), the Conv3d-hybrid *recovers MWPM accuracy* (0.016 ± 0.001 vs 0.014) but its accurate
+  operating point is **1.4–3× over the budget** (≈60% escalation → 1.7 µs batched / 3.1 µs
+  single-shot). Matching MWPM *inside the budget* at d≥5 does **not** hold. The §11 "0.0063 @ 0.974 µs"
+  was phenomenological + single-seed + batched; it does not survive.
+- **Referee vs MWPM gap (extends §16):** the learned referee clears Dentelski's bar — ranking AUC
+  0.862 (referee) > 0.843 (softmax) > **0.762 (MWPM complementary gap)** — but the gap is the
+  weakest *and* most expensive signal (16.5 µs). The referee's edge over softmax is modest (~1.3σ).
+
+The honest net: physics (threshold), the MWPM baseline, referee-beats-gap, and
+hybrid-recovers-accuracy all survive; the "inside the 1 µs budget" headline does not. This is the
+methodology rejecting our own optimistic claim — the paper (`PAPER.md` abstract, §4.3–4.4, §6.2–6.3,
+§8) is corrected accordingly.
 
 ---
 
