@@ -465,7 +465,11 @@ PyMatching — recovers only ~1% of the ~12–28% gap, because Google's correlat
 the decoding *algorithm* (reweighting one matching via the complementary observable's solution),
 not in a static edge weight a network can gate on. Handing `pij` to a GNN as features was always
 going to leave most of the gap. A concrete honest negative, with the mechanism, the quantified gap,
-and the reason the obvious fix does not close it. Full synthesis and
+and the reason the obvious fix does not close it. The diagnosis points at the credible next lever:
+give the network a genuine *per-shot* signal — MWPM's complementary-observable soft output (the gap
+between the two logical-class matching weights, the belief-matching quantity) — rather than a
+per-edge constant. That is the open direction, and it is the same soft-output machinery §6.2's
+MWPM-gap baseline computes. Full synthesis and
 prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
 
 ---
