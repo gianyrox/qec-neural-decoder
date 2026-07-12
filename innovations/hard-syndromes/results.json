@@ -1,0 +1,114 @@
+{
+  "config": {
+    "kind": "surface",
+    "distance": 5,
+    "circuit_level": true,
+    "p": 0.005,
+    "n_train": 80000,
+    "n_test": 30000,
+    "hidden": [
+      128,
+      128
+    ],
+    "num_detectors": 120
+  },
+  "ler": {
+    "fast_mlp": 0.10773333333333333,
+    "mwpm": 0.0157,
+    "n_net_err": 3232
+  },
+  "feature_table": [
+    {
+      "feature": "syndrome_weight",
+      "mean_wrong": 11.334467821782178,
+      "mean_right": 7.918223251643754,
+      "cohens_d": 0.8592420179988417
+    },
+    {
+      "feature": "n_bulk",
+      "mean_wrong": 9.630878712871286,
+      "mean_right": 6.763673042438733,
+      "cohens_d": 0.7839414041952912
+    },
+    {
+      "feature": "n_time_layers",
+      "mean_wrong": 4.446782178217822,
+      "mean_right": 3.67494769874477,
+      "cohens_d": 0.6033589060022476
+    },
+    {
+      "feature": "mwpm_wrong",
+      "mean_wrong": 0.0739480198019802,
+      "mean_right": 0.008667065152420802,
+      "cohens_d": 0.5322215354885286
+    },
+    {
+      "feature": "max_pair_dist",
+      "mean_wrong": 9.418315719556915,
+      "mean_right": 7.989516947969907,
+      "cohens_d": 0.5307013204296017
+    },
+    {
+      "feature": "n_time_boundary",
+      "mean_wrong": 1.703589108910891,
+      "mean_right": 1.1545502092050208,
+      "cohens_d": 0.43410372340413084
+    },
+    {
+      "feature": "spatial_spread",
+      "mean_wrong": 3.3768441653875185,
+      "mean_right": 2.9843561650105905,
+      "cohens_d": 0.38196139333120116
+    },
+    {
+      "feature": "frac_bulk",
+      "mean_wrong": 0.8440903885075833,
+      "mean_right": 0.8354993796545446,
+      "cohens_d": 0.043711316582585466
+    }
+  ],
+  "auc": {
+    "syndrome_weight_only": 0.735694454282267,
+    "net_confidence": 0.8602806434866814,
+    "logistic_features": 0.73882200564969,
+    "logistic_full_syndrome": 0.8229849410369066
+  },
+  "fixability": {
+    "n_net_err": 3232,
+    "intrinsic_both_wrong": 239,
+    "fixable_net_only": 2993,
+    "frac_intrinsic": 0.0739480198019802,
+    "frac_fixable": 0.9260519801980198,
+    "ci_intrinsic": {
+      "rate": 0.0739480198019802,
+      "lo": 0.06542304125892782,
+      "hi": 0.08348461849796508,
+      "k": 239,
+      "n": 3232
+    },
+    "ci_fixable": {
+      "rate": 0.9260519801980198,
+      "lo": 0.9165153815020349,
+      "hi": 0.9345769587410723,
+      "k": 2993,
+      "n": 3232
+    }
+  },
+  "conditional_rates": {
+    "P(net wrong | mwpm wrong)": {
+      "rate": 0.5074309978768577,
+      "lo": 0.46240282280882616,
+      "hi": 0.5523389352848203,
+      "k": 239,
+      "n": 471
+    },
+    "P(net wrong | mwpm right)": {
+      "rate": 0.10135798706356464,
+      "lo": 0.09796733304278411,
+      "hi": 0.10485235092558827,
+      "k": 2993,
+      "n": 29529
+    }
+  },
+  "runtime_s": 1986.1519179344177
+}

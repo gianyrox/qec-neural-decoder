@@ -1,0 +1,270 @@
+[
+  {
+    "experiment": "surface_code_bX_d3_r05_center_3_5",
+    "shots": 50000,
+    "detectors": 40,
+    "observables": 1,
+    "train_wrong_frac": 0.15504,
+    "mwpm": {
+      "ler": 0.15796,
+      "lo": 0.153492,
+      "hi": 0.162533,
+      "n": 25000,
+      "errors": 3949
+    },
+    "residuals": {
+      "logreg": {
+        "flip_threshold": 0.9679,
+        "test_flip_frac": 0.00148,
+        "val_combined_ler": 0.15552,
+        "combined": {
+          "ler": 0.15768,
+          "lo": 0.153215,
+          "hi": 0.16225,
+          "n": 25000,
+          "errors": 3942
+        },
+        "delta_vs_mwpm": -0.00028,
+        "p_combined_better": 0.8555
+      },
+      "gbm": {
+        "flip_threshold": 0.8355,
+        "test_flip_frac": 0.03488,
+        "val_combined_ler": 0.15024,
+        "combined": {
+          "ler": 0.15636,
+          "lo": 0.151911,
+          "hi": 0.160915,
+          "n": 25000,
+          "errors": 3909
+        },
+        "delta_vs_mwpm": -0.0016,
+        "p_combined_better": 0.919
+      }
+    },
+    "google": {
+      "pymatching": {
+        "ler": 0.15796,
+        "lo": 0.153492,
+        "hi": 0.162533,
+        "n": 25000,
+        "errors": 3949
+      },
+      "correlated_matching": {
+        "ler": 0.14728,
+        "lo": 0.142941,
+        "hi": 0.151727,
+        "n": 25000,
+        "errors": 3682
+      },
+      "tensor_network": {
+        "ler": 0.12844,
+        "lo": 0.12435,
+        "hi": 0.132645,
+        "n": 25000,
+        "errors": 3211
+      }
+    }
+  },
+  {
+    "experiment": "surface_code_bX_d5_r05_center_5_5",
+    "shots": 50000,
+    "detectors": 120,
+    "observables": 1,
+    "train_wrong_frac": 0.1502,
+    "mwpm": {
+      "ler": 0.14628,
+      "lo": 0.141954,
+      "hi": 0.150715,
+      "n": 25000,
+      "errors": 3657
+    },
+    "residuals": {
+      "logreg": {
+        "flip_threshold": 0.9501,
+        "test_flip_frac": 0.001,
+        "val_combined_ler": 0.15216,
+        "combined": {
+          "ler": 0.14616,
+          "lo": 0.141835,
+          "hi": 0.150594,
+          "n": 25000,
+          "errors": 3654
+        },
+        "delta_vs_mwpm": -0.00012,
+        "p_combined_better": 0.69075
+      },
+      "gbm": {
+        "flip_threshold": 1.01,
+        "test_flip_frac": 0.0,
+        "val_combined_ler": 0.15232,
+        "combined": {
+          "ler": 0.14628,
+          "lo": 0.141954,
+          "hi": 0.150715,
+          "n": 25000,
+          "errors": 3657
+        },
+        "delta_vs_mwpm": 0.0,
+        "p_combined_better": 0.0
+      }
+    },
+    "google": {
+      "pymatching": {
+        "ler": 0.14628,
+        "lo": 0.141954,
+        "hi": 0.150715,
+        "n": 25000,
+        "errors": 3657
+      },
+      "correlated_matching": {
+        "ler": 0.12816,
+        "lo": 0.124073,
+        "hi": 0.132361,
+        "n": 25000,
+        "errors": 3204
+      },
+      "tensor_network": {
+        "ler": 0.10712,
+        "lo": 0.103346,
+        "hi": 0.111014,
+        "n": 25000,
+        "errors": 2678
+      }
+    }
+  },
+  {
+    "experiment": "surface_code_bZ_d3_r05_center_3_5",
+    "shots": 50000,
+    "detectors": 40,
+    "observables": 1,
+    "train_wrong_frac": 0.15096,
+    "mwpm": {
+      "ler": 0.15192,
+      "lo": 0.147524,
+      "hi": 0.156423,
+      "n": 25000,
+      "errors": 3798
+    },
+    "residuals": {
+      "logreg": {
+        "flip_threshold": 1.01,
+        "test_flip_frac": 0.0,
+        "val_combined_ler": 0.15264,
+        "combined": {
+          "ler": 0.15192,
+          "lo": 0.147524,
+          "hi": 0.156423,
+          "n": 25000,
+          "errors": 3798
+        },
+        "delta_vs_mwpm": 0.0,
+        "p_combined_better": 0.0
+      },
+      "gbm": {
+        "flip_threshold": 0.863,
+        "test_flip_frac": 0.0216,
+        "val_combined_ler": 0.15168,
+        "combined": {
+          "ler": 0.15072,
+          "lo": 0.146339,
+          "hi": 0.155209,
+          "n": 25000,
+          "errors": 3768
+        },
+        "delta_vs_mwpm": -0.0012,
+        "p_combined_better": 0.8975
+      }
+    },
+    "google": {
+      "pymatching": {
+        "ler": 0.15192,
+        "lo": 0.147524,
+        "hi": 0.156423,
+        "n": 25000,
+        "errors": 3798
+      },
+      "correlated_matching": {
+        "ler": 0.14056,
+        "lo": 0.136307,
+        "hi": 0.144924,
+        "n": 25000,
+        "errors": 3514
+      },
+      "tensor_network": {
+        "ler": 0.12504,
+        "lo": 0.120997,
+        "hi": 0.129198,
+        "n": 25000,
+        "errors": 3126
+      }
+    }
+  },
+  {
+    "experiment": "surface_code_bZ_d5_r05_center_5_5",
+    "shots": 50000,
+    "detectors": 120,
+    "observables": 1,
+    "train_wrong_frac": 0.14116,
+    "mwpm": {
+      "ler": 0.14636,
+      "lo": 0.142033,
+      "hi": 0.150796,
+      "n": 25000,
+      "errors": 3659
+    },
+    "residuals": {
+      "logreg": {
+        "flip_threshold": 0.9538,
+        "test_flip_frac": 0.00144,
+        "val_combined_ler": 0.144,
+        "combined": {
+          "ler": 0.14652,
+          "lo": 0.142191,
+          "hi": 0.150958,
+          "n": 25000,
+          "errors": 3663
+        },
+        "delta_vs_mwpm": 0.00016,
+        "p_combined_better": 0.21775
+      },
+      "gbm": {
+        "flip_threshold": 0.9084,
+        "test_flip_frac": 0.00112,
+        "val_combined_ler": 0.14368,
+        "combined": {
+          "ler": 0.14636,
+          "lo": 0.142033,
+          "hi": 0.150796,
+          "n": 25000,
+          "errors": 3659
+        },
+        "delta_vs_mwpm": 0.0,
+        "p_combined_better": 0.46
+      }
+    },
+    "google": {
+      "pymatching": {
+        "ler": 0.14636,
+        "lo": 0.142033,
+        "hi": 0.150796,
+        "n": 25000,
+        "errors": 3659
+      },
+      "correlated_matching": {
+        "ler": 0.12752,
+        "lo": 0.123442,
+        "hi": 0.131712,
+        "n": 25000,
+        "errors": 3188
+      },
+      "tensor_network": {
+        "ler": 0.10448,
+        "lo": 0.100749,
+        "hi": 0.108333,
+        "n": 25000,
+        "errors": 2612
+      }
+    }
+  }
+]

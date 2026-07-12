@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 .venv-rocm/
 *.log
+innovations/**/compute_cache.npz
+innovations/**/run.log
