@@ -371,7 +371,21 @@ budget it ties confidence below ~10% and wins above it: at 40% escalation it cut
 selective-classification increment on Dentelski, not a new architecture, and a full claim requires
 beating the MWPM gap as well as softmax confidence.
 
-<!-- §6.2b honest latency-frontier + structure-aware referee result appended when the GPU run lands -->
+**The referee does not survive honest latency accounting.** The result above is on an
+escalation-*budget* axis, which charges nothing for running the referee. We re-ran it on the
+honest *latency* axis (referee cost paid on every shot) with a strong Conv3d fast decoder and
+three seeds, adding a structure-aware referee — a Conv3d over the (x, y, t) lattice predicting
+"will the fast decoder err." Two things change. First, with a strong fast decoder the ranking
+edge collapses: ROC-AUC is 0.859 ± 0.015 (confidence), 0.854 ± 0.007 (flat), 0.864 ± 0.012
+(structure) — all overlapping within error bars, so no referee meaningfully out-ranks plain
+confidence. Second, the structure-aware referee costs 0.53 µs/shot (a second convolution), and
+that cost is decisive: at a matched honest latency of 1.33 µs, plain confidence-gating reaches
+LER 0.023 while the structure referee sits at 0.062 — confidence is ≈2.7× more accurate at equal
+latency, because the referee's compute is far better spent on additional MWPM escalation. On the
+honest latency frontier a learned referee is **dominated** by simple confidence-gating. The
+apparent MVP win was an artifact of the budget axis and a weak fast decoder; the honest-latency
+treatment overturns it. This is the methodology doing its job — it exposes an improvement that
+does not pay for itself. (`src/referee_frontier.py`, `results/referee_frontier.png`.)
 
 ### 6.3 A cost-optimal cascade — fast net → Union-Find → MWPM
 

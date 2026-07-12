@@ -18,16 +18,18 @@ real headroom; the fourth is the honest counter-example.
 | MVP | question | verdict | headline number |
 |---|---|---|---|
 | **hard-syndromes** | what does the fast decoder get wrong, and is it fixable? | **fixable** | **92.6%** of its errors are MWPM-decodable (only 7.4% intrinsic) |
-| **referee** | can a learned "will-it-err" net escalate smarter than confidence? | **yes, past ~20% budget** | 40% escalation: LER **0.0229 vs 0.0307**, error-recall **90% vs 84%** |
+| **referee** | can a learned "will-it-err" net escalate smarter than confidence? | **yes on budget axis; NO on honest latency** | budget: 0.0229 vs 0.0307; but charged its own compute it is *dominated* (see §2) |
 | **cascade** | does a cheap approximate middle tier (Union-Find) beat the 2-tier hybrid? | **yes, on compiled cost** | MWPM-accuracy at **1.12 µs vs 2.67 µs (2.4×)** |
 | **residual** | can a learned correction beat MWPM on real hardware? | **no (honest)** | Δ≈0, not significant; the signal is in the correlation matrix, not raw bits |
 
 Read together: **93% of a fast decoder's errors are recoverable by escalation (hard-syndromes),
-a learned referee escalates smarter than confidence (referee), and a cheap approximate middle tier
-makes escalation cheaper (cascade)** — a coherent "cost-aware routing" story with measured
-gains. The residual MVP is the honest boundary: a *flat* learned decoder cannot beat MWPM on
-real correlated noise, which is exactly why the routing angle (not a new standalone net) is the
-productive one.
+and a cheap approximate middle tier makes escalation cheaper (cascade).** The referee is the
+honest twist — it escalates smarter than confidence on a budget axis, but under honest *latency*
+accounting (charging the referee its own compute) it is *dominated* by plain confidence-gating.
+The residual MVP is the other boundary: a *flat* learned decoder cannot beat MWPM on real
+correlated noise. Together they say the routing angle has real headroom (cascade) but the
+routing *policy* is cheap-confidence, not a heavy learned gate — and a new standalone net is not
+the way. The methodology earned its keep by overturning our own MVP.
 
 ## The four MVPs
 
@@ -41,11 +43,18 @@ fixable decoder gap, not ambiguity — which scientifically justifies the escala
 
 ### 2. Learned escalation referee (`referee/`)
 A classifier trained to predict "the fast decoder will err" ranks its errors better than the
-fast decoder's own confidence (AUC 0.856 vs 0.824). At low escalation budgets the two tie; past
-~20% the referee wins, and at 40% it cuts hybrid LER from 0.0307 to **0.0229** (non-overlapping
-CIs) and catches **90% of errors vs confidence's 84%**. A smarter escalation policy is a real
-(if modest) improvement to the accuracy/latency frontier, and the oracle gap shows more is
-available.
+fast decoder's own confidence (AUC 0.856 vs 0.824) on an *escalation-budget* axis: past ~20%
+budget it cuts hybrid LER from 0.0307 to 0.0229 (non-overlapping CIs), catching 90% of errors
+vs 84%.
+
+**Deeper (honest latency, strong fast decoder, 3 seeds — `../src/referee_frontier.py`): the win
+does not survive.** With a strong Conv3d fast decoder the ranking edge collapses (AUC 0.859 conf
+/ 0.854 flat / 0.864 struct — all within error bars), and once the referee is charged its own
+compute (a structure-aware Conv3d referee costs 0.53 µs/shot), it is *dominated*: at a matched
+1.33 µs, plain confidence reaches LER 0.023 vs the struct referee's 0.062 — the referee's compute
+is better spent escalating more. The MVP win was an artifact of the budget axis + a weak fast
+decoder; under honest latency, simple confidence-gating wins. An honest reversal, and a good
+example of the methodology exposing an improvement that doesn't pay for itself.
 
 ### 3. Cost-optimal cascade (`cascade/`)
 A 3-tier decoder **fast MLP → Union-Find → MWPM** (a real Delfosse–Nickerson UF was needed;
@@ -67,11 +76,13 @@ correlation prior).
 
 ## Status and how to go deeper
 
-These are MVPs — small distance (d=5), small models, single-seed sweeps, CPU. Each `RESULTS.md`
-lists its "go deeper" path. The highest-leverage next steps, in order:
-1. **Structure-aware referee + residual** (Conv3d/GNN over the (x,y,t) lattice) — the referee's
-   oracle gap and the residual's correlation-matrix signal both point at the same fix.
-2. **Compiled Union-Find** — turns the cascade's compiled-cost win into a measured one.
-3. **Multi-seed + latency-frontier** for the referee and cascade, to harden the claims.
+These are MVPs — small distance (d=5), small models, CPU. Each `RESULTS.md` lists its "go
+deeper" path. Progress so far and next steps:
+1. **Structure-aware referee on the honest latency frontier — DONE** (`../src/referee_frontier.py`,
+   3 seeds): the structure-aware referee is *dominated* by cheap confidence-gating once charged
+   its compute (see §2). Honest negative — the routing policy is cheap-confidence, not a heavy net.
+2. **Structure-aware residual** (GNN over the matching graph consuming the `pij` correlation
+   prior) — still the open lever for the residual; the flat model can't see the correlated signal.
+3. **Compiled Union-Find** — turns the cascade's compiled-cost win into a measured one.
 
 Reproduce any MVP: `python innovations/<name>/<name>_mvp.py` (CPU, `.venv`).

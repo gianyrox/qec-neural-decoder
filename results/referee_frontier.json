@@ -1,0 +1,752 @@
+{
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "auc_mean_std": {
+    "confidence": [
+      0.8590242632062691,
+      0.014734430920055719
+    ],
+    "flat": [
+      0.854095097008479,
+      0.007295385102285086
+    ],
+    "struct": [
+      0.8642877506989567,
+      0.012411525479913279
+    ]
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "distance": 5,
+      "p": 0.005,
+      "detectors": 120,
+      "mwpm": {
+        "ler": 0.01423,
+        "latency_us": 2.664
+      },
+      "fast": {
+        "ler": 0.10433,
+        "latency_us": 0.5306,
+        "params": 56345
+      },
+      "referee_latency_us": {
+        "confidence": 0.0,
+        "flat": 0.0002,
+        "struct": 0.5306
+      },
+      "auc": {
+        "confidence": 0.8774980054242947,
+        "flat": 0.8521698130033257,
+        "struct": 0.858737924047984
+      },
+      "curves": {
+        "confidence": [
+          {
+            "frac": 0.0,
+            "ler": 0.10433,
+            "lo": 0.100925,
+            "hi": 0.107843,
+            "honest_latency_us": 0.5306
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.09587,
+            "lo": 0.092587,
+            "hi": 0.09925,
+            "honest_latency_us": 0.5838
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.08403,
+            "lo": 0.080947,
+            "hi": 0.087226,
+            "honest_latency_us": 0.6638
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.06457,
+            "lo": 0.061841,
+            "hi": 0.067404,
+            "honest_latency_us": 0.797
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.04603,
+            "lo": 0.04372,
+            "hi": 0.048463,
+            "honest_latency_us": 0.9302
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.03407,
+            "lo": 0.032073,
+            "hi": 0.03618,
+            "honest_latency_us": 1.0634
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.02287,
+            "lo": 0.021235,
+            "hi": 0.02462,
+            "honest_latency_us": 1.3298
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.01827,
+            "lo": 0.016812,
+            "hi": 0.019845,
+            "honest_latency_us": 1.5962
+          }
+        ],
+        "flat": [
+          {
+            "frac": 0.0,
+            "ler": 0.10433,
+            "lo": 0.100925,
+            "hi": 0.107843,
+            "honest_latency_us": 0.5308
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.096,
+            "lo": 0.092718,
+            "hi": 0.099386,
+            "honest_latency_us": 0.5841
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.08597,
+            "lo": 0.082847,
+            "hi": 0.089192,
+            "honest_latency_us": 0.664
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.06863,
+            "lo": 0.065827,
+            "hi": 0.07155,
+            "honest_latency_us": 0.7972
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.05503,
+            "lo": 0.052509,
+            "hi": 0.057671,
+            "honest_latency_us": 0.9304
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.04623,
+            "lo": 0.043915,
+            "hi": 0.048668,
+            "honest_latency_us": 1.0636
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.03023,
+            "lo": 0.028355,
+            "hi": 0.032232,
+            "honest_latency_us": 1.33
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.0222,
+            "lo": 0.020593,
+            "hi": 0.023929,
+            "honest_latency_us": 1.5964
+          }
+        ],
+        "struct": [
+          {
+            "frac": 0.0,
+            "ler": 0.10433,
+            "lo": 0.100925,
+            "hi": 0.107843,
+            "honest_latency_us": 1.0611
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.09583,
+            "lo": 0.092554,
+            "hi": 0.099216,
+            "honest_latency_us": 1.1144
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.0838,
+            "lo": 0.080717,
+            "hi": 0.086989,
+            "honest_latency_us": 1.1943
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.0678,
+            "lo": 0.06501,
+            "hi": 0.070701,
+            "honest_latency_us": 1.3275
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.05543,
+            "lo": 0.0529,
+            "hi": 0.05808,
+            "honest_latency_us": 1.4607
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.04393,
+            "lo": 0.041672,
+            "hi": 0.046312,
+            "honest_latency_us": 1.5939
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.02847,
+            "lo": 0.026644,
+            "hi": 0.03041,
+            "honest_latency_us": 1.8603
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.02097,
+            "lo": 0.019406,
+            "hi": 0.02265,
+            "honest_latency_us": 2.1267
+          }
+        ],
+        "oracle": [
+          {
+            "frac": 0.0,
+            "ler": 0.10433333333333333,
+            "honest_latency_us": 0.5306
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.0855,
+            "honest_latency_us": 0.5838
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.0575,
+            "honest_latency_us": 0.6638
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.011533333333333333,
+            "honest_latency_us": 0.797
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.007866666666666666,
+            "honest_latency_us": 0.9302
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.008033333333333333,
+            "honest_latency_us": 1.0634
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.008733333333333333,
+            "honest_latency_us": 1.3298
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.009533333333333333,
+            "honest_latency_us": 1.5962
+          }
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "distance": 5,
+      "p": 0.005,
+      "detectors": 120,
+      "mwpm": {
+        "ler": 0.01323,
+        "latency_us": 1.6738
+      },
+      "fast": {
+        "ler": 0.09903,
+        "latency_us": 0.5306,
+        "params": 56345
+      },
+      "referee_latency_us": {
+        "confidence": 0.0,
+        "flat": 0.0002,
+        "struct": 0.5306
+      },
+      "auc": {
+        "confidence": 0.841438989965513,
+        "flat": 0.8462797023962657,
+        "struct": 0.8526415505023905
+      },
+      "curves": {
+        "confidence": [
+          {
+            "frac": 0.0,
+            "ler": 0.09903,
+            "lo": 0.095704,
+            "hi": 0.102465,
+            "honest_latency_us": 0.5306
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.09027,
+            "lo": 0.087076,
+            "hi": 0.093562,
+            "honest_latency_us": 0.564
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.0794,
+            "lo": 0.076394,
+            "hi": 0.082514,
+            "honest_latency_us": 0.6143
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.0662,
+            "lo": 0.063442,
+            "hi": 0.069069,
+            "honest_latency_us": 0.6979
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.05793,
+            "lo": 0.055346,
+            "hi": 0.060634,
+            "honest_latency_us": 0.7816
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.0487,
+            "lo": 0.046322,
+            "hi": 0.051194,
+            "honest_latency_us": 0.8653
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.03047,
+            "lo": 0.028581,
+            "hi": 0.032472,
+            "honest_latency_us": 1.0327
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.01947,
+            "lo": 0.017964,
+            "hi": 0.021093,
+            "honest_latency_us": 1.2001
+          }
+        ],
+        "flat": [
+          {
+            "frac": 0.0,
+            "ler": 0.09903,
+            "lo": 0.095704,
+            "hi": 0.102465,
+            "honest_latency_us": 0.5308
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.09093,
+            "lo": 0.087732,
+            "hi": 0.094239,
+            "honest_latency_us": 0.5643
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.08093,
+            "lo": 0.0779,
+            "hi": 0.084074,
+            "honest_latency_us": 0.6145
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.06647,
+            "lo": 0.063703,
+            "hi": 0.069341,
+            "honest_latency_us": 0.6982
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.0543,
+            "lo": 0.051792,
+            "hi": 0.056922,
+            "honest_latency_us": 0.7819
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.04343,
+            "lo": 0.041185,
+            "hi": 0.045799,
+            "honest_latency_us": 0.8656
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.02997,
+            "lo": 0.028097,
+            "hi": 0.031957,
+            "honest_latency_us": 1.0329
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.02193,
+            "lo": 0.020336,
+            "hi": 0.023653,
+            "honest_latency_us": 1.2003
+          }
+        ],
+        "struct": [
+          {
+            "frac": 0.0,
+            "ler": 0.09903,
+            "lo": 0.095704,
+            "hi": 0.102465,
+            "honest_latency_us": 1.0611
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.09047,
+            "lo": 0.087273,
+            "hi": 0.093765,
+            "honest_latency_us": 1.0946
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.07897,
+            "lo": 0.075969,
+            "hi": 0.082073,
+            "honest_latency_us": 1.1448
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.0635,
+            "lo": 0.060796,
+            "hi": 0.066316,
+            "honest_latency_us": 1.2285
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.05197,
+            "lo": 0.049512,
+            "hi": 0.054536,
+            "honest_latency_us": 1.3122
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.0413,
+            "lo": 0.039106,
+            "hi": 0.043611,
+            "honest_latency_us": 1.3959
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.0281,
+            "lo": 0.026289,
+            "hi": 0.030031,
+            "honest_latency_us": 1.5633
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.0208,
+            "lo": 0.019245,
+            "hi": 0.022477,
+            "honest_latency_us": 1.7306
+          }
+        ],
+        "oracle": [
+          {
+            "frac": 0.0,
+            "ler": 0.09903333333333333,
+            "honest_latency_us": 0.5306
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.08053333333333333,
+            "honest_latency_us": 0.564
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.0526,
+            "honest_latency_us": 0.6143
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.006933333333333333,
+            "honest_latency_us": 0.6979
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.007333333333333333,
+            "honest_latency_us": 0.7816
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.007733333333333333,
+            "honest_latency_us": 0.8653
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.0085,
+            "honest_latency_us": 1.0327
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.009066666666666667,
+            "honest_latency_us": 1.2001
+          }
+        ]
+      }
+    },
+    {
+      "seed": 3,
+      "distance": 5,
+      "p": 0.005,
+      "detectors": 120,
+      "mwpm": {
+        "ler": 0.0147,
+        "latency_us": 1.5481
+      },
+      "fast": {
+        "ler": 0.098,
+        "latency_us": 0.5306,
+        "params": 56345
+      },
+      "referee_latency_us": {
+        "confidence": 0.0,
+        "flat": 0.0002,
+        "struct": 0.5306
+      },
+      "auc": {
+        "confidence": 0.8581357942289999,
+        "flat": 0.8638357756258453,
+        "struct": 0.8814837775464952
+      },
+      "curves": {
+        "confidence": [
+          {
+            "frac": 0.0,
+            "ler": 0.098,
+            "lo": 0.094687,
+            "hi": 0.101416,
+            "honest_latency_us": 0.5306
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.0898,
+            "lo": 0.086617,
+            "hi": 0.093088,
+            "honest_latency_us": 0.5615
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.07907,
+            "lo": 0.076067,
+            "hi": 0.082174,
+            "honest_latency_us": 0.608
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.06803,
+            "lo": 0.065239,
+            "hi": 0.070938,
+            "honest_latency_us": 0.6854
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.0588,
+            "lo": 0.056194,
+            "hi": 0.061519,
+            "honest_latency_us": 0.7628
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.04863,
+            "lo": 0.046257,
+            "hi": 0.051126,
+            "honest_latency_us": 0.8402
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.02757,
+            "lo": 0.025774,
+            "hi": 0.029481,
+            "honest_latency_us": 0.995
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.01687,
+            "lo": 0.01547,
+            "hi": 0.018387,
+            "honest_latency_us": 1.1498
+          }
+        ],
+        "flat": [
+          {
+            "frac": 0.0,
+            "ler": 0.098,
+            "lo": 0.094687,
+            "hi": 0.101416,
+            "honest_latency_us": 0.5308
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.09063,
+            "lo": 0.087437,
+            "hi": 0.093935,
+            "honest_latency_us": 0.5618
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.0803,
+            "lo": 0.077278,
+            "hi": 0.083429,
+            "honest_latency_us": 0.6082
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.0654,
+            "lo": 0.062658,
+            "hi": 0.068254,
+            "honest_latency_us": 0.6856
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.05233,
+            "lo": 0.04987,
+            "hi": 0.054911,
+            "honest_latency_us": 0.763
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.0403,
+            "lo": 0.038133,
+            "hi": 0.042585,
+            "honest_latency_us": 0.8404
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.02687,
+            "lo": 0.025097,
+            "hi": 0.028758,
+            "honest_latency_us": 0.9952
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.019,
+            "lo": 0.017516,
+            "hi": 0.020608,
+            "honest_latency_us": 1.15
+          }
+        ],
+        "struct": [
+          {
+            "frac": 0.0,
+            "ler": 0.098,
+            "lo": 0.094687,
+            "hi": 0.101416,
+            "honest_latency_us": 1.0611
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.08637,
+            "lo": 0.083241,
+            "hi": 0.089599,
+            "honest_latency_us": 1.0921
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.07077,
+            "lo": 0.067919,
+            "hi": 0.073724,
+            "honest_latency_us": 1.1385
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.0541,
+            "lo": 0.051597,
+            "hi": 0.056717,
+            "honest_latency_us": 1.2159
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.0434,
+            "lo": 0.041152,
+            "hi": 0.045765,
+            "honest_latency_us": 1.2933
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.03563,
+            "lo": 0.033594,
+            "hi": 0.037791,
+            "honest_latency_us": 1.3707
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.02577,
+            "lo": 0.024034,
+            "hi": 0.027621,
+            "honest_latency_us": 1.5255
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.02017,
+            "lo": 0.018636,
+            "hi": 0.02182,
+            "honest_latency_us": 1.6804
+          }
+        ],
+        "oracle": [
+          {
+            "frac": 0.0,
+            "ler": 0.098,
+            "honest_latency_us": 0.5306
+          },
+          {
+            "frac": 0.02,
+            "ler": 0.0796,
+            "honest_latency_us": 0.5615
+          },
+          {
+            "frac": 0.05,
+            "ler": 0.0518,
+            "honest_latency_us": 0.608
+          },
+          {
+            "frac": 0.1,
+            "ler": 0.007533333333333334,
+            "honest_latency_us": 0.6854
+          },
+          {
+            "frac": 0.15,
+            "ler": 0.0079,
+            "honest_latency_us": 0.7628
+          },
+          {
+            "frac": 0.2,
+            "ler": 0.008266666666666667,
+            "honest_latency_us": 0.8402
+          },
+          {
+            "frac": 0.3,
+            "ler": 0.009,
+            "honest_latency_us": 0.995
+          },
+          {
+            "frac": 0.4,
+            "ler": 0.009766666666666667,
+            "honest_latency_us": 1.1498
+          }
+        ]
+      }
+    }
+  ]
+}
