@@ -448,9 +448,13 @@ test the simplest learned variant — a classifier correcting MWPM's residual er
 Sycamore d=3/d=5 syndromes (Zenodo 6804040). It does **not** beat MWPM (Δ≈0 at d=5; a −0.0016 nudge
 at d=3, not significant), while Google's own correlated-matching (~13% relative) and tensor-network
 (~29% relative) do. The exploitable signal lives in the detector-pair correlation matrix that those
-decoders consume, not in the raw syndrome bits a flat model sees. The honest negative, with the
-mechanism and the fix (a structure-aware residual over the matching graph). Full synthesis and
-prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
+decoders consume, not in the raw syndrome bits a flat model sees. We attempted the stated fix — a
+GNN over the matching graph whose edges carry the `pij` correlation prior (`innovations/residual-gnn/`)
+— but the hand-rolled message-passing GNN was compute-bound on real data at our scale and did not
+converge to a usable result on one consumer GPU; it is not evidence against the idea (AlphaQubit,
+a far larger pretrained model, beats MWPM on this dataset), only that closing the gap is out of
+reach at our compute. The honest negative stands, with the mechanism and the open direction named.
+Full synthesis and prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
 
 ---
 

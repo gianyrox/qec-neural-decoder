@@ -171,7 +171,15 @@ class PijGNN:
                 m.load_state_dict(st)
         return self
 
-    def predict_proba1(self, detectors, batch=2048):
+    def free(self):
+        """Release GPU memory held by this model (call before building the next one)."""
+        torch = _torch()
+        for attr in ("edge_index", "edge_feat", "node_feat"):
+            setattr(self, attr, None)
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    def predict_proba1(self, detectors, batch=1024):
         torch = _torch()
         for m in self._modules():
             m.eval()
