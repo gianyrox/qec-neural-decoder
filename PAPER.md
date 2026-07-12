@@ -253,7 +253,7 @@ qubits suppress errors, above it more qubits hurt. Decoded with MWPM so the cros
 the code. A proper finite-size scaling collapse — LER = F((p − p_th)·d^{1/ν}) fit across d=3/5/7
 with bootstrap uncertainties (`src/threshold_scaling.py`) — gives:
 
-- **Surface:** `p_th = 0.64% ± 0.03%`, critical exponent `ν = 1.20 ± 0.02` — in the literature's
+- **Surface:** `p_th = 0.64% +/- 0.03%`, critical exponent `nu = 1.20 +/- 0.02` — in the literature's
   0.5–0.7% band, with a plausible 2D-code exponent. (The ±0.03% includes fit systematics; the
   shot-noise-only band is ±0.01%.)
 - **Repetition:** `p_th ~ 5.65%` — ~8× higher, because it corrects one error type.
