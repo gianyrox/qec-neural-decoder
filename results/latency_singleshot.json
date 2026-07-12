@@ -1,0 +1,115 @@
+{
+  "rows": [
+    {
+      "kind": "surface",
+      "distance": 3,
+      "detectors": 24,
+      "batched_us": 0.148,
+      "singleshot_us": 2.4068,
+      "ratio": 16.26
+    },
+    {
+      "kind": "surface",
+      "distance": 5,
+      "detectors": 120,
+      "batched_us": 1.4969,
+      "singleshot_us": 4.1481,
+      "ratio": 2.77
+    },
+    {
+      "kind": "surface",
+      "distance": 7,
+      "detectors": 336,
+      "batched_us": 5.2056,
+      "singleshot_us": 7.9291,
+      "ratio": 1.52
+    },
+    {
+      "kind": "repetition",
+      "distance": 3,
+      "detectors": 8,
+      "batched_us": 0.2154,
+      "singleshot_us": 2.5798,
+      "ratio": 11.98
+    },
+    {
+      "kind": "repetition",
+      "distance": 5,
+      "detectors": 24,
+      "batched_us": 1.5525,
+      "singleshot_us": 4.0051,
+      "ratio": 2.58
+    },
+    {
+      "kind": "repetition",
+      "distance": 7,
+      "detectors": 48,
+      "batched_us": 3.8118,
+      "singleshot_us": 6.41,
+      "ratio": 1.68
+    }
+  ],
+  "headlines_corrected": [
+    {
+      "name": "ConvGRU-hybrid @0.95 (repetition d=7)",
+      "kind": "repetition",
+      "distance": 7,
+      "fast_us": 0.5044,
+      "escalation": 0.2107,
+      "reported_latency_us": 0.8778,
+      "budget": 1.0,
+      "mwpm_batched_us": 3.8118,
+      "mwpm_singleshot_us": 6.41,
+      "reported_recomputed_us": 1.3075,
+      "corrected_latency_us": 1.855,
+      "under_budget_batched": false,
+      "under_budget_singleshot": false
+    },
+    {
+      "name": "ConvGRU-hybrid @0.99 (repetition d=7)",
+      "kind": "repetition",
+      "distance": 7,
+      "fast_us": 0.5044,
+      "escalation": 0.3167,
+      "reported_latency_us": 1.0658,
+      "budget": 1.0,
+      "mwpm_batched_us": 3.8118,
+      "mwpm_singleshot_us": 6.41,
+      "reported_recomputed_us": 1.7116,
+      "corrected_latency_us": 2.5344,
+      "under_budget_batched": false,
+      "under_budget_singleshot": false
+    },
+    {
+      "name": "Conv3d-hybrid @0.9 (surface d=5)",
+      "kind": "surface",
+      "distance": 5,
+      "fast_us": 0.59,
+      "escalation": 0.1113,
+      "reported_latency_us": 0.6467,
+      "budget": 1.0,
+      "mwpm_batched_us": 1.4969,
+      "mwpm_singleshot_us": 4.1481,
+      "reported_recomputed_us": 0.7566,
+      "corrected_latency_us": 1.0517,
+      "under_budget_batched": true,
+      "under_budget_singleshot": false
+    },
+    {
+      "name": "Conv3d-hybrid @0.99 (surface d=5)",
+      "kind": "surface",
+      "distance": 5,
+      "fast_us": 0.59,
+      "escalation": 0.2065,
+      "reported_latency_us": 0.7118,
+      "budget": 1.0,
+      "mwpm_batched_us": 1.4969,
+      "mwpm_singleshot_us": 4.1481,
+      "reported_recomputed_us": 0.8991,
+      "corrected_latency_us": 1.4466,
+      "under_budget_batched": true,
+      "under_budget_singleshot": false
+    }
+  ],
+  "note": "batched amortises call overhead and pipelines; single-shot is the real-time per-syndrome cost. The paper's escalation-latency uses the batched number."
+}

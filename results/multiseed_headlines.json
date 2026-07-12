@@ -1,0 +1,468 @@
+{
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "A_mwpm_baseline": {
+    "3": {
+      "detectors": 24,
+      "mean_ler": 0.01719,
+      "std_ler": 0.00044,
+      "per_seed": [
+        {
+          "seed": 1,
+          "ler": 0.0166,
+          "lo": 0.01492,
+          "hi": 0.018466,
+          "n": 20000,
+          "errors": 332
+        },
+        {
+          "seed": 2,
+          "ler": 0.01755,
+          "lo": 0.015821,
+          "hi": 0.019465,
+          "n": 20000,
+          "errors": 351
+        },
+        {
+          "seed": 3,
+          "ler": 0.01675,
+          "lo": 0.015062,
+          "hi": 0.018624,
+          "n": 20000,
+          "errors": 335
+        },
+        {
+          "seed": 4,
+          "ler": 0.0177,
+          "lo": 0.015963,
+          "hi": 0.019622,
+          "n": 20000,
+          "errors": 354
+        },
+        {
+          "seed": 5,
+          "ler": 0.01735,
+          "lo": 0.015631,
+          "hi": 0.019255,
+          "n": 20000,
+          "errors": 347
+        }
+      ]
+    },
+    "5": {
+      "detectors": 120,
+      "mean_ler": 0.01439,
+      "std_ler": 0.00076,
+      "per_seed": [
+        {
+          "seed": 1,
+          "ler": 0.01505,
+          "lo": 0.013453,
+          "hi": 0.016833,
+          "n": 20000,
+          "errors": 301
+        },
+        {
+          "seed": 2,
+          "ler": 0.0138,
+          "lo": 0.012274,
+          "hi": 0.015513,
+          "n": 20000,
+          "errors": 276
+        },
+        {
+          "seed": 3,
+          "ler": 0.0155,
+          "lo": 0.013879,
+          "hi": 0.017307,
+          "n": 20000,
+          "errors": 310
+        },
+        {
+          "seed": 4,
+          "ler": 0.0141,
+          "lo": 0.012557,
+          "hi": 0.01583,
+          "n": 20000,
+          "errors": 282
+        },
+        {
+          "seed": 5,
+          "ler": 0.0135,
+          "lo": 0.011991,
+          "hi": 0.015195,
+          "n": 20000,
+          "errors": 270
+        }
+      ]
+    },
+    "7": {
+      "detectors": 336,
+      "mean_ler": 0.00966,
+      "std_ler": 0.00048,
+      "per_seed": [
+        {
+          "seed": 1,
+          "ler": 0.00925,
+          "lo": 0.008014,
+          "hi": 0.010674,
+          "n": 20000,
+          "errors": 185
+        },
+        {
+          "seed": 2,
+          "ler": 0.00955,
+          "lo": 0.008293,
+          "hi": 0.010995,
+          "n": 20000,
+          "errors": 191
+        },
+        {
+          "seed": 3,
+          "ler": 0.0106,
+          "lo": 0.009272,
+          "hi": 0.012116,
+          "n": 20000,
+          "errors": 212
+        },
+        {
+          "seed": 4,
+          "ler": 0.00935,
+          "lo": 0.008107,
+          "hi": 0.010781,
+          "n": 20000,
+          "errors": 187
+        },
+        {
+          "seed": 5,
+          "ler": 0.00955,
+          "lo": 0.008293,
+          "hi": 0.010995,
+          "n": 20000,
+          "errors": 191
+        }
+      ]
+    }
+  },
+  "B_convgru_rep_d7": {
+    "kind": "repetition",
+    "distance": 7,
+    "p": 0.05,
+    "detectors": 48,
+    "mwpm_ler": [
+      0.01483,
+      0.0010651760417883984
+    ],
+    "mwpm_lat": [
+      2.05088,
+      0.1739880041841965
+    ],
+    "by_threshold": {
+      "0.9": {
+        "ler": [
+          0.01933,
+          0.0008103085831953158
+        ],
+        "escalation": [
+          0.29398,
+          0.010966521782224296
+        ],
+        "honest_latency_us": [
+          1.1086611149999999,
+          0.07061211062283594
+        ],
+        "under_budget_all_seeds": false
+      },
+      "0.95": {
+        "ler": [
+          0.01718,
+          0.001024011718682946
+        ],
+        "escalation": [
+          0.37774,
+          0.012895557374537951
+        ],
+        "honest_latency_us": [
+          1.281083787,
+          0.0925811839089257
+        ],
+        "under_budget_all_seeds": false
+      },
+      "0.99": {
+        "ler": [
+          0.01517,
+          0.00099428366173844
+        ],
+        "escalation": [
+          0.60174,
+          0.025168281625887762
+        ],
+        "honest_latency_us": [
+          1.7422878929999999,
+          0.15649032585321024
+        ],
+        "under_budget_all_seeds": false
+      }
+    },
+    "per_seed_raw": [
+      {
+        "seed": 1,
+        "mwpm_ler": 0.01655,
+        "mwpm_lat": 2.3907,
+        "fast_lat": 0.504448,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.02045,
+            "escalation": 0.3111,
+            "honest_latency_us": 1.24819477
+          },
+          "0.95": {
+            "ler": 0.0188,
+            "escalation": 0.4017,
+            "honest_latency_us": 1.4647921899999998
+          },
+          "0.99": {
+            "ler": 0.01675,
+            "escalation": 0.64605,
+            "honest_latency_us": 2.048959735
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "mwpm_ler": 0.0151,
+        "mwpm_lat": 2.0345,
+        "fast_lat": 0.504448,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.01975,
+            "escalation": 0.2787,
+            "honest_latency_us": 1.07146315
+          },
+          "0.95": {
+            "ler": 0.01775,
+            "escalation": 0.36505,
+            "honest_latency_us": 1.247142225
+          },
+          "0.99": {
+            "ler": 0.01545,
+            "escalation": 0.58325,
+            "honest_latency_us": 1.691070125
+          }
+        }
+      },
+      {
+        "seed": 3,
+        "mwpm_ler": 0.01325,
+        "mwpm_lat": 1.9301,
+        "fast_lat": 0.504448,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.0185,
+            "escalation": 0.29215,
+            "honest_latency_us": 1.068326715
+          },
+          "0.95": {
+            "ler": 0.01595,
+            "escalation": 0.3759,
+            "honest_latency_us": 1.22997259
+          },
+          "0.99": {
+            "ler": 0.01365,
+            "escalation": 0.59245,
+            "honest_latency_us": 1.647935745
+          }
+        }
+      },
+      {
+        "seed": 4,
+        "mwpm_ler": 0.01445,
+        "mwpm_lat": 1.9652,
+        "fast_lat": 0.504448,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.0183,
+            "escalation": 0.29995,
+            "honest_latency_us": 1.09390974
+          },
+          "0.95": {
+            "ler": 0.0163,
+            "escalation": 0.37795,
+            "honest_latency_us": 1.2471953400000002
+          },
+          "0.99": {
+            "ler": 0.015,
+            "escalation": 0.61135,
+            "honest_latency_us": 1.7058730199999999
+          }
+        }
+      },
+      {
+        "seed": 5,
+        "mwpm_ler": 0.0148,
+        "mwpm_lat": 1.9339,
+        "fast_lat": 0.504448,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.01965,
+            "escalation": 0.288,
+            "honest_latency_us": 1.0614112
+          },
+          "0.95": {
+            "ler": 0.0171,
+            "escalation": 0.3681,
+            "honest_latency_us": 1.21631659
+          },
+          "0.99": {
+            "ler": 0.015,
+            "escalation": 0.5756,
+            "honest_latency_us": 1.61760084
+          }
+        }
+      }
+    ]
+  },
+  "C_conv3d_surface_d5": {
+    "kind": "surface",
+    "distance": 5,
+    "p": 0.005,
+    "detectors": 120,
+    "mwpm_ler": [
+      0.014419999999999999,
+      0.00040074929819027764
+    ],
+    "mwpm_lat": [
+      1.8493,
+      0.10716396782501096
+    ],
+    "by_threshold": {
+      "0.9": {
+        "ler": [
+          0.02096,
+          0.0011155267813907476
+        ],
+        "escalation": [
+          0.39481,
+          0.04806453370209682
+        ],
+        "honest_latency_us": [
+          1.256809865,
+          0.06540314110247294
+        ],
+        "under_budget_all_seeds": false
+      },
+      "0.99": {
+        "ler": [
+          0.015870000000000002,
+          0.0009770363350459395
+        ],
+        "escalation": [
+          0.62537,
+          0.0403089642635481
+        ],
+        "honest_latency_us": [
+          1.6848236200000002,
+          0.06780629383605359
+        ],
+        "under_budget_all_seeds": false
+      }
+    },
+    "per_seed_raw": [
+      {
+        "seed": 1,
+        "mwpm_ler": 0.01385,
+        "mwpm_lat": 1.8203,
+        "fast_lat": 0.53056,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.0194,
+            "escalation": 0.43095,
+            "honest_latency_us": 1.315018285
+          },
+          "0.99": {
+            "ler": 0.0152,
+            "escalation": 0.69605,
+            "honest_latency_us": 1.7975798149999997
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "mwpm_ler": 0.0146,
+        "mwpm_lat": 1.7653,
+        "fast_lat": 0.53056,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.02125,
+            "escalation": 0.4408,
+            "honest_latency_us": 1.30870424
+          },
+          "0.99": {
+            "ler": 0.01595,
+            "escalation": 0.6274,
+            "honest_latency_us": 1.63810922
+          }
+        }
+      },
+      {
+        "seed": 3,
+        "mwpm_ler": 0.0147,
+        "mwpm_lat": 2.058,
+        "fast_lat": 0.53056,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.02155,
+            "escalation": 0.31665,
+            "honest_latency_us": 1.1822257
+          },
+          "0.99": {
+            "ler": 0.0165,
+            "escalation": 0.57445,
+            "honest_latency_us": 1.7127781
+          }
+        }
+      },
+      {
+        "seed": 4,
+        "mwpm_ler": 0.01405,
+        "mwpm_lat": 1.8278,
+        "fast_lat": 0.53056,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.02005,
+            "escalation": 0.42455,
+            "honest_latency_us": 1.30655249
+          },
+          "0.99": {
+            "ler": 0.01445,
+            "escalation": 0.6266,
+            "honest_latency_us": 1.6758594800000002
+          }
+        }
+      },
+      {
+        "seed": 5,
+        "mwpm_ler": 0.0149,
+        "mwpm_lat": 1.7751,
+        "fast_lat": 0.53056,
+        "thresholds": {
+          "0.9": {
+            "ler": 0.02255,
+            "escalation": 0.3611,
+            "honest_latency_us": 1.1715486099999999
+          },
+          "0.99": {
+            "ler": 0.01725,
+            "escalation": 0.60235,
+            "honest_latency_us": 1.599791485
+          }
+        }
+      }
+    ]
+  }
+}

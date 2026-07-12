@@ -13,14 +13,16 @@ backlog grow without bound. The exact algorithm, minimum-weight perfect matching
 accurate but its latency grows with code distance and crosses the real-time budget by
 distance five. We study a ladder of machine-learned decoders on the repetition code and the
 rotated surface code, benchmarked against MWPM under a FLOP-intrinsic latency methodology,
-and characterise the resulting accuracy/latency trade-off. Three findings anchor the work.
-First, a confidence-gated hybrid — a fast learned decoder that escalates only its
-low-confidence syndromes to MWPM — reaches an operating point that is accurate and inside the
-one-microsecond budget (surface code distance five: logical error rate 0.006 at 0.97 µs,
-matching MWPM). Second, an exact three-dimensional convolution over the real (x, y, t)
-surface-code lattice outperforms a flattened approximation, and its cheap-but-exact structure
-makes it an effective hybrid fast-path. Third, at distance seven the budget becomes acute:
-scaling any single learned decoder up increases latency without recovering accuracy. A syndrome
+and characterise the resulting accuracy/latency trade-off. The methodology is the contribution:
+applied honestly it overturns several optimistic claims, including our own. First, a
+confidence-gated hybrid recovers MWPM accuracy at surface code distance five (logical error rate
+0.016 ± 0.001 vs MWPM 0.014, across seeds) — but under honest real-time accounting (circuit-level
+noise, multiple seeds, and single-shot rather than batched MWPM latency) that accurate operating
+point sits 1.4–3× over the one-microsecond budget, so *matching MWPM inside the budget at d ≥ 5
+remains open*. Second, an exact three-dimensional convolution over the real (x, y, t) surface-code
+lattice outperforms a flattened approximation and makes an effective hybrid fast-path. Third, at
+distance seven the budget becomes acute: scaling any single learned decoder up increases latency
+without recovering accuracy. A syndrome
 transformer with global self-attention decodes significantly more accurately than a convolution
 at distance five (paired bootstrap P = 1.000), but a fixed compact transformer loses that
 advantage at distance seven (P = 0.000) while its attention latency grows quadratically past
@@ -63,11 +65,12 @@ This paper maps that trade-off explicitly. Contributions:
 2. **A decoder ladder** (§3.2) from linear models through a CNN, a recurrent network, an
    exact-lattice 3D convolution, a matching-graph GNN, and a syndrome transformer, each adding
    one structural prior, evaluated identically.
-3. **A confidence-gated hybrid** (§4.3) that navigates the trilemma: a fast network handles
-   most syndromes and escalates the uncertain tail to MWPM, yielding an accurate real-time
-   operating point.
-4. **A surface-code result and the d=7 wall** (§4.4–4.6): an exact 3D-lattice decoder matches
-   MWPM inside budget at distance five; a GPU scaling study shows distance seven is an
+3. **A confidence-gated hybrid** (§4.3) that traces the accuracy/latency frontier: a fast
+   network handles most syndromes and escalates the uncertain tail to MWPM. It recovers MWPM
+   accuracy, but — under honest single-shot MWPM latency and multi-seed averaging — not inside
+   the 1 µs budget at d ≥ 5.
+4. **A surface-code result and the d=7 wall** (§4.4–4.6): an exact 3D-lattice decoder recovers
+   MWPM accuracy where a flattened one cannot; a GPU scaling study shows distance seven is an
    architectural limit, not a compute one.
 5. **Validation on real hardware** (§4.7): on Google's Sycamore d=3/d=5 syndromes our MWPM
    reproduces Google's own pymatching to the digit, and Google's advanced decoders beat plain
@@ -211,36 +214,52 @@ fast-path on repetition d=7:
 | 0.95 | 0.019 | 21.1% | 0.88 µs | ✓ |
 | 0.99 | 0.016 | 31.7% | 1.07 µs | — |
 
-The hybrid reaches LER 0.019 at 0.88 µs — inside the budget and 1.7× more accurate than the
-CNN-hybrid — because a stronger fast-path escalates less often.
+The hybrid reaches LER 0.019 at 0.88 µs — 1.7× more accurate than the CNN-hybrid — because a
+stronger fast-path escalates less often. This "inside budget" point holds under *batched* MWPM
+throughput; under single-shot real-time MWPM (§3.1, and Task 4 of the hardening pass) the same
+operating point is ~2.9 µs, over budget, and it depends on a strongly-trained fast-path (a modest
+model escalates 30–60% and lands over budget under any latency model).
 
-### 4.4 The surface code and exact lattice geometry
+### 4.4 The surface code, exact lattice geometry, and the budget claim that does not survive
 
 The pipeline generalises to the rotated surface code unchanged. A flat 2D-CNN loses there:
-flattening the 2D lattice into one spatial axis destroys adjacency and bloats the readout past
-budget. The fix is an exact **3D convolution over the (x, y, t) lattice** (`conv3d.py`). Used
-as a hybrid fast-path at surface d=5 (circuit-level, `p=0.005`):
+flattening the 2D lattice into one spatial axis destroys adjacency and bloats the readout. The
+fix is an exact **3D convolution over the (x, y, t) lattice** (`conv3d.py`), which as a hybrid
+fast-path recovers MWPM's accuracy where the flattened ConvGRU cannot. That geometry finding is
+robust. The *budget* claim is where honest accounting bites, and it is worth stating plainly
+because an earlier version of this section overstated it.
 
-| decoder | LER | latency | ≤ 1 µs |
-|---|---|---|---|
-| MWPM | 0.005 | 0.96 µs | ✓ (edge) |
-| ConvGRU (flattened) | 0.027 | 1.05 µs | — |
-| **Conv3d-hybrid @0.99** | **0.006** | **0.97 µs** | ✓ |
+Surface d=5, circuit-level `p=0.005`, five seeds (`docs/hardening.md`). MWPM baseline LER
+0.0144 ± 0.0004. The Conv3d-hybrid **recovers MWPM accuracy** — at escalation threshold 0.99 it
+reaches 0.0159 ± 0.0010, statistically indistinguishable from MWPM — but only at high escalation,
+and the latency depends on how MWPM is timed:
 
-A cheap, exact-geometry network beats an expensive, approximate one. Because the Conv3d is
-inexpensive (0.59 µs standalone), even escalating ~40% of syndromes to MWPM stays under budget
-and recovers MWPM's accuracy.
+| operating point | LER | escalation | latency (batched MWPM) | latency (single-shot MWPM) |
+|---|---|---|---|---|
+| Conv3d-hybrid @0.90 | 0.021 ± 0.001 | 39.5% | 1.26 µs | 2.17 µs |
+| Conv3d-hybrid @0.99 | 0.016 ± 0.001 | 62.5% | 1.69 µs | 3.12 µs |
+
+The exact-geometry hybrid recovers MWPM accuracy, but **not inside the 1 µs budget**: recovering
+it needs ~40–60% escalation, and freshly-measured circuit-level MWPM (1.5–1.85 µs batched,
+4.15 µs single-shot — §3.1 and Task 4 of the hardening pass) puts the accurate operating point at
+1.7–3.1 µs. An earlier phenomenological-noise, single-seed, batched-MWPM run put a favorable point
+at 0.006 @ 0.97 µs; that does not survive circuit-level noise, multiple seeds, and single-shot
+MWPM. Under honest real-time accounting, matching MWPM *inside the budget* at d=5 does not hold.
 
 ### 4.5 The threshold
 
 With circuit-level noise the codes show the defining threshold crossing: below `p_th` more
 qubits suppress errors, above it more qubits hurt. Decoded with MWPM so the crossing reflects
-the code:
+the code. A proper finite-size scaling collapse — LER = F((p − p_th)·d^{1/ν}) fit across d=3/5/7
+with bootstrap uncertainties (`src/threshold_scaling.py`) — gives:
 
-- **Surface:** `p_th ~ 0.67%` — in the literature's 0.5–0.7% band.
+- **Surface:** `p_th = 0.64% ± 0.03%`, critical exponent `ν = 1.20 ± 0.02` — in the literature's
+  0.5–0.7% band, with a plausible 2D-code exponent. (The ±0.03% includes fit systematics; the
+  shot-noise-only band is ±0.01%.)
 - **Repetition:** `p_th ~ 5.65%` — ~8× higher, because it corrects one error type.
 
-The pipeline reproduces the physics, not just a decoder benchmark.
+The clean three-distance collapse confirms the pipeline reproduces the physics, not just a
+decoder benchmark.
 
 ### 4.6 The d=7 wall — a GPU scaling study
 
@@ -368,8 +387,17 @@ here," wired to the escalation decision rather than to abort. On surface d=5 thi
 fast decoder's errors better than its own confidence (ROC-AUC 0.856 vs 0.824). On an escalation
 budget it ties confidence below ~10% and wins above it: at 40% escalation it cuts hybrid LER from
 0.0307 to 0.0229 (non-overlapping CIs) and catches 90% of errors versus confidence's 84%. This is a
-selective-classification increment on Dentelski, not a new architecture, and a full claim requires
-beating the MWPM gap as well as softmax confidence.
+selective-classification increment on Dentelski, not a new architecture.
+
+It clears Dentelski's bar. Ranking the fast decoder's errors on surface d=5 across five seeds
+(`src/mwpm_gap.py`), the learned referee leads (ROC-AUC 0.862 ± 0.014), the fast decoder's softmax
+confidence is close behind (0.843 ± 0.022), and the **MWPM complementary gap is the worst of the
+three (0.762 ± 0.006)** — computed exactly by promoting the observable to a detector node, so the
+argmin class matches PyMatching on every shot. The gap is not only beaten, it is the weakest signal
+*and* the most expensive (16.5 µs/shot — two augmented MWPM decodes, so as a gate it is
+self-defeating: you would already have run MWPM). Its weakness is structural: the gap scores MWPM's
+difficulty, whereas escalation needs to flag where the *neural* decoder errs and MWPM would fix it.
+Honest bound: the referee's edge over softmax confidence is real but modest (ΔAUC ≈ 0.02, ~1.3σ).
 
 **The referee does not survive honest latency accounting.** The result above is on an
 escalation-*budget* axis, which charges nothing for running the referee. We re-ran it on the
@@ -396,11 +424,20 @@ predecoding (Promatch, Vittal et al. 2024). We build the natural three-tier stac
 Union-Find → MWPM on the repetition code d=7. Union-Find is a **near-linear approximate** decoder,
 not exact — its LER (0.0265) sits ~1.9× above MWPM's (0.0140) with 98% agreement, and it serves as
 a cheap middle tier that absorbs the medium-hard syndromes so only the hardest reach MWPM. On the
-honest compiled-cost frontier the three-tier stack reaches MWPM-level accuracy at 1.12 µs versus the
-two-tier hybrid's 2.67 µs (2.4×), dominant for any Union-Find/MWPM cost ratio ≤ 0.82. On measured
-wall-clock it loses, because our Union-Find is pure Python (64.8 µs/shot) — an implementation
-artifact that vanishes once compiled, reported in both panels. The contribution is the honest
-operating-point analysis of the stack, not the cascade idea or an "exact" middle tier.
+honest compiled-cost *model* the three-tier stack reaches MWPM-level accuracy at 1.12 µs versus the
+two-tier hybrid's 2.67 µs (2.4×), dominant for any Union-Find/MWPM cost ratio ≤ 0.82.
+
+We then compiled the Union-Find (numba JIT, faithful: identical erasures, LER 0.0267 vs 0.0265,
+and a 20× speedup — 64.8 µs → ~2–3.5 µs) to test that model against measurement, and the win does
+**not** survive. The compiled Union-Find lands at cost ratio r ≈ 1.1, not the modeled 0.1–0.3,
+because on a 48-node repetition graph PyMatching's Blossom is already near-linear — there is
+nothing to undercut. On measured wall-clock the three-tier stack is slower at every operating point
+(52% slower at matched accuracy) and dominates 0% of the two-tier frontier. The algorithmic claim
+(three-tier wins if r ≤ 0.82) holds, but that regime is not reached on a small graph. It should
+reappear on the surface code, where MWPM's cost is super-linear in distance while Union-Find stays
+near-linear, pushing r below the break-even — untested here, and the honest next step. A third
+tentative win that does not survive contact with measurement.
+(`innovations/cascade-compiled/`.)
 
 ### 6.4 A learned residual on real hardware — an honest negative
 
@@ -420,32 +457,42 @@ prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
 ## 7. Limitations and open problems
 
 - Simulated distances are small (d ≤ 7); real-hardware validation is d ≤ 5.
-- Learned decoders here match MWPM at best (via the hybrid); they do not beat it standalone.
-- Latency is a FLOP-intrinsic estimate at fixed throughput, not a measured FPGA/ASIC number.
+- Learned decoders here match MWPM at best (via the hybrid); they do not beat it standalone, and
+  they do not match it *inside the 1 µs budget* at d ≥ 5 under single-shot MWPM latency.
+- Latency is bracketed, not pinned: neural cost is a FLOP-intrinsic estimate (a lower bound on
+  real-time), MWPM single-shot includes Python call overhead (an upper bound). A deployed FPGA/ASIC
+  would sit between. Our budget verdicts use the honest end of each.
 - The GNN is a compact reference; production graph decoders use optimised sparse kernels and
   many message-passing layers.
-- **The central open problem:** an accurate, real-time decoder at d ≥ 7. The evidence here
-  (§4.6) says this requires a more data-efficient architecture (a recurrent transformer trained
-  at scale) for accuracy and dedicated hardware for latency, rather than a larger network on a
-  general-purpose accelerator.
+- Robustness caveats from the hardening pass (`docs/hardening.md`): threshold uncertainty is
+  dominated by fit systematics, not shot noise; the referee's edge over softmax confidence is
+  modest (~1.3σ); the cascade's win depends on a super-linear MWPM regime (surface code) not tested
+  here.
+- **The central open problems:** an accurate real-time decoder at d ≥ 7 (§4.6 — needs a more
+  data-efficient architecture plus dedicated hardware), and closing the hybrid's accurate operating
+  point to *inside* the 1 µs budget at d ≥ 5 under single-shot MWPM.
 
 ---
 
 ## 8. Conclusion
 
 Real-time QEC decoding is a three-way trade-off, and the honest way to study it is to put
-accuracy and latency on one chart with the real-time budget drawn. Under that discipline a
-confidence-gated hybrid navigates the trade-off — a fast, exact-geometry network handles most
-syndromes and escalates the hard tail to MWPM — reaching an accurate operating point inside the
-one-microsecond budget at distance five on the surface code. Distance seven remains open, and a
-GPU study locates the limit in architecture rather than compute: a self-attention transformer
-decodes measurably better than a convolution at distance five but loses that edge at distance
-seven when held at fixed size, and its quadratic latency keeps it far from real time — so the
-architectural gain is size- and data-dependent, and expressiveness never moves latency. The
-pipeline reproduces the threshold physics and validates
-against real Sycamore syndromes, matching a reference decoder exactly. The result is a small,
-correct, honestly-benchmarked map of where learned decoding stands against the wall the field
-is working to clear.
+accuracy and latency on one chart with the real-time budget drawn — and then to hold every
+tentative win to that chart. The value of this study is what the discipline rejects. A
+confidence-gated hybrid recovers MWPM accuracy at distance five, but not inside the one-microsecond
+budget once MWPM is timed single-shot and the result is averaged over seeds. A learned escalation
+referee ranks a decoder's errors better than its softmax confidence and better than the MWPM
+complementary gap, but is dominated on the latency frontier once charged its own compute. A
+three-tier cascade with a Union-Find middle tier wins on a cost model but loses once the
+Union-Find is compiled and measured. A self-attention transformer decodes better than a
+convolution at distance five but loses that edge at distance seven and never fits the latency
+budget. Each is a published idea; each fails a specific honest test, and we report the failure.
+What survives is solid: the threshold physics (p_th = 0.64% ± 0.03%, ν = 1.20 ± 0.02 from a proper
+scaling collapse), the real-hardware validation (our MWPM reproduces Google's pymatching to the
+digit on Sycamore data), and the candid bottom line that our decoders **match but do not beat
+MWPM**, with an accurate real-time decoder at d ≥ 5 still open. The contribution is the honest
+benchmark and the two quantifications it enables — not a new decoder, and not a budget-fitting
+claim that does not withstand scrutiny.
 
 ---
 
