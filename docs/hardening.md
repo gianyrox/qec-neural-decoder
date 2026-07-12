@@ -27,7 +27,7 @@ critical exponent.
 
 > LER(p, d) = F( (p − p_th) · d^(1/ν) ),  with F a quadratic in the rescaled variable,
 
-extracting both `p_th` and the correlation-length exponent `ν`. Uncertainties come from a
+extracting both `p_th` and the correlation-length exponent `nu`. Uncertainties come from a
 parametric bootstrap: at each (d, p) we have k logical errors out of n shots (pooled over 5
 seeds); resample k* ~ Binomial(n, k/n), refit, take the std over 300 replicas. Surface code,
 circuit-level noise, MWPM (so the crossing reflects the *code*), distances 3/5/7, `p` restricted
@@ -43,15 +43,15 @@ to a 0.4–1.3% window bracketing the crossing, 20,000 shots × 5 seeds = 100k s
 Collapse residual (SSR) = 1.1×10⁻⁴; the three distances collapse cleanly onto one universal
 quadratic (see `results/threshold_scaling_surface.png`, right panel).
 
-**Verdict on the paper's claim.** The paper says `p_th ≈ 0.67%`, "in the literature's 0.5–0.7%
+**Verdict on the paper's claim.** The paper says `p_th ~ 0.67%`, "in the literature's 0.5–0.7%
 band." The proper collapse gives **0.643%**, still inside the band and close to the quoted 0.67%,
 now **with a real error bar and a plausible critical exponent (ν ≈ 1.2)**. The threshold claim
-survives; the specific number should read `0.64% ± 0.01%` rather than `~0.67%`.
+survives; the specific number should read `0.64% +/- 0.01%` rather than `~0.67%`.
 
 **Honest caveat.** The ±0.005% bootstrap band captures *shot noise only*. It does not capture fit
 systematics — the choice of fit window, polynomial order, or the fact that distances 3/5/7 are
 small enough for higher-order finite-size corrections to matter. The true systematic uncertainty
-on `p_th` is larger than the shot-noise band; a conservative statement is `0.64% ± 0.03%`. The
+on `p_th` is larger than the shot-noise band; a conservative statement is `0.64% +/- 0.03%`. The
 point estimate and the "in-band" conclusion are robust regardless.
 
 ---
@@ -189,7 +189,7 @@ Single-shot latency is remarkably flat across distance (2.4–7.9 µs) — it is
 cost, not graph size, over this range.
 
 **Consequence for the hybrid.** The paper's honest hybrid latency is
-`fast_path + escalation × MWPM_batched`. The escalation term should use the **single-shot** MWPM
+`fast_path + escalation x MWPM_batched`. The escalation term should use the **single-shot** MWPM
 cost, so it is understated by the ratio above (≈2.8× at surface d=5, ≈1.7× at repetition d=7).
 Applying this to Task 2's consistently-measured operating points (same-run `fast_lat` and MWPM
 cost):
@@ -217,8 +217,8 @@ sides, and the escalation-latency in the paper sits at the optimistic end for MW
 ## What changes in the paper
 
 **Confirmed (survives hardening):**
-- The **surface-code threshold** is real and in-band: `p_th = 0.64% ± 0.01%`, with a plausible
-  critical exponent `ν = 1.20 ± 0.02` from a proper finite-size scaling collapse (was a crude
+- The **surface-code threshold** is real and in-band: `p_th = 0.64% +/- 0.01%`, with a plausible
+  critical exponent `nu = 1.20 +/- 0.02` from a proper finite-size scaling collapse (was a crude
   spread-minimizing crossing with no error bar). The physics claim stands.
 - The **MWPM baseline** is stable across seeds at all distances (surface d=3/5/7). Every comparison
   rests on a solid reference.
@@ -240,7 +240,7 @@ sides, and the escalation-latency in the paper sits at the optimistic end for MW
   a small, defensible increment consistent with Dentelski, not a decisive win.
 
 **Numbers that should change:**
-- Surface threshold: `~0.67%` → **`0.64% ± 0.01%` (shot-noise band; ~±0.03% including fit
+- Surface threshold: `~0.67%` → **`0.64% +/- 0.01%` (shot-noise band; ~±0.03% including fit
   systematics), ν = 1.20 ± 0.02`**.
 - Surface d=5 MWPM latency: the §4.4 table's **0.96 µs is optimistic and inconsistent** with the
   paper's own §4.8 value (1.66 µs). Freshly measured: **1.5–1.85 µs batched, 4.15 µs single-shot.**

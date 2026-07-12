@@ -102,21 +102,30 @@ def run_experiment(tag, seed=1, epochs=150):
             preds[label] = gp
 
     # --- learned decoders -------------------------------------------------------------
+    # batch shrinks as the graph grows so the (batch,E,H) message tensor fits the 8GB GPU
+    bs = 1024 if circ.num_detectors <= 140 else 384
+
     # ablation: GNN with circuit-only edges, direct observable prediction
     g_nopij = PijGNN(folder, hidden=64, layers=4, seed=0, use_pij=False)
-    g_nopij.fit(Xtr, otr, epochs=epochs, lr=3e-3, val=(Xval, oval), patience=20, verbose=False)
+    g_nopij.fit(Xtr, otr, epochs=epochs, lr=3e-3, batch=bs, val=(Xval, oval),
+                patience=20, verbose=False)
     preds["GNN-nopij (direct)"] = g_nopij.predict_bit(Xte)[:, None]
+    gnn_params = g_nopij.param_count()
+    g_nopij.free(); del g_nopij
 
     # headline: GNN with pij edge features, direct
     g_pij = PijGNN(folder, hidden=64, layers=4, seed=0, use_pij=True)
-    g_pij.fit(Xtr, otr, epochs=epochs, lr=3e-3, val=(Xval, oval), patience=20, verbose=False)
+    g_pij.fit(Xtr, otr, epochs=epochs, lr=3e-3, batch=bs, val=(Xval, oval),
+              patience=20, verbose=False)
     preds["GNN-pij (direct)"] = g_pij.predict_bit(Xte)[:, None]
+    gnn_params = g_pij.param_count()
+    g_pij.free(); del g_pij
 
     # residual: GNN with pij edge features corrects MWPM(pij)
     corr_tr = (pij_tr ^ otr).astype(np.uint8)      # 1 where MWPM(pij) is wrong
     corr_val = (pij_val ^ oval).astype(np.uint8)
     g_res = PijGNN(folder, hidden=64, layers=4, seed=0, use_pij=True)
-    g_res.fit(Xtr, corr_tr, epochs=epochs, lr=3e-3, val=(Xval, corr_val),
+    g_res.fit(Xtr, corr_tr, epochs=epochs, lr=3e-3, batch=bs, val=(Xval, corr_val),
               patience=20, verbose=False)
     # only flip when confident (tune threshold on val to minimize val LER)
     proba_val = g_res.predict_proba1(Xval)
@@ -130,6 +139,7 @@ def run_experiment(tag, seed=1, epochs=150):
     flip_te = g_res.predict_bit(Xte, thresh=best_t)
     preds["GNN-pij (resid on MWPM-pij)"] = (p_pij[:, 0] ^ flip_te)[:, None]
     res["residual_threshold"] = round(float(best_t), 3)
+    g_res.free(); del g_res
 
     # --- score everything on identical test shots -------------------------------------
     for name, pr in preds.items():
@@ -153,8 +163,8 @@ def run_experiment(tag, seed=1, epochs=150):
         res["decoders"][name]["p_beats_MWPM"] = round(bd["p_a_better"], 3)
         res["decoders"][name]["delta_vs_MWPM"] = round(bd["delta"], 5)
 
-    res["gnn_params"] = g_pij.param_count()
-    res["device"] = g_pij.device
+    res["gnn_params"] = gnn_params
+    res["device"] = "cuda"
     return res
 
 

@@ -644,7 +644,7 @@ A referee-proof pass (`docs/hardening.md`, `src/{threshold_scaling,multiseed_hea
 re-checked the load-bearing claims. Three supersede numbers above:
 
 - **Threshold (supersedes §12's `p_th ~ 0.67%`):** a proper finite-size scaling collapse gives
-  **`p_th = 0.64% ± 0.03%`, `ν = 1.20 ± 0.02`** — same band, now with an error bar and a critical
+  **`p_th = 0.64% +/- 0.03%`, `nu = 1.20 +/- 0.02`** — same band, now with an error bar and a critical
   exponent. Claim survives, number tightened.
 - **"Inside the 1 µs budget" (supersedes §7 and §11):** those claims used single-seed runs, a
   favorable phenomenological-noise setting, and **batched** MWPM latency. Under circuit-level noise,
