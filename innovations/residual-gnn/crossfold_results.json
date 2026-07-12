@@ -1,0 +1,34 @@
+[
+  {
+    "experiment": "surface_code_bX_d5_r05_center_5_5",
+    "mwpm": 0.1502,
+    "pij_leaky": 0.14836,
+    "p_leaky": 0.93825,
+    "pij_crossfold": 0.14816,
+    "p_crossfold": 0.94875
+  },
+  {
+    "experiment": "surface_code_bZ_d5_r05_center_5_5",
+    "mwpm": 0.14116,
+    "pij_leaky": 0.13884,
+    "p_leaky": 0.96525,
+    "pij_crossfold": 0.1392,
+    "p_crossfold": 0.938
+  },
+  {
+    "experiment": "surface_code_bX_d5_r09_center_5_5",
+    "mwpm": 0.26008,
+    "pij_leaky": 0.25956,
+    "p_leaky": 0.59275,
+    "pij_crossfold": 0.25836,
+    "p_crossfold": 0.809
+  },
+  {
+    "experiment": "surface_code_bZ_d5_r09_center_5_5",
+    "mwpm": 0.24564,
+    "pij_leaky": 0.24008,
+    "p_leaky": 0.99925,
+    "pij_crossfold": 0.24088,
+    "p_crossfold": 0.99525
+  }
+]

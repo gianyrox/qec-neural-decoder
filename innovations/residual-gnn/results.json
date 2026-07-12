@@ -1,0 +1,63 @@
+{
+  "note": "Held-out real Google Sycamore shots, 25000 test shots per experiment (50k total, 50/50 split, seed=1). LER with 95% Wilson CI. p_beats_MWPM = paired-bootstrap P(decoder LER < plain MWPM LER) over 4000 resamples on the identical test shots. r05 rows are FINAL; r09 GNN rows PENDING (baselines final).",
+  "experiments": [
+    {
+      "experiment": "surface_code_bX_d5_r05_center_5_5",
+      "detectors": 120, "shots_test": 25000, "status": "final",
+      "decoders": {
+        "MWPM(circuit)":               {"ler": 0.1502, "lo": 0.1458, "hi": 0.1547},
+        "MWPM(pij, single-dem)":       {"ler": 0.1484, "lo": 0.1440, "hi": 0.1528, "p_beats_MWPM": 0.938, "delta_vs_MWPM": -0.0018},
+        "MWPM(pij, crossfold)":        {"ler": 0.1482, "lo": 0.1438, "hi": 0.1526, "p_beats_MWPM": 0.949, "delta_vs_MWPM": -0.0020},
+        "GNN-nopij (direct)":          {"ler": 0.4095, "lo": 0.4034, "hi": 0.4156, "p_beats_MWPM": 0.000, "delta_vs_MWPM": 0.2593},
+        "GNN-pij (direct)":            {"ler": 0.2562, "lo": 0.2509, "hi": 0.2617, "p_beats_MWPM": 0.000, "delta_vs_MWPM": 0.1060},
+        "GNN-pij (resid on MWPM-pij)": {"ler": 0.1484, "lo": 0.1440, "hi": 0.1528, "p_beats_MWPM": 0.938, "delta_vs_MWPM": -0.0018, "residual_threshold": 0.5, "flips_on_test": 0},
+        "Google pymatching":           {"ler": 0.1502, "lo": 0.1458, "hi": 0.1547},
+        "Google correlated_matching":  {"ler": 0.1320, "lo": 0.1279, "hi": 0.1363, "p_beats_MWPM": 1.000, "delta_vs_MWPM": -0.0182},
+        "Google tensor_network":       {"ler": 0.1086, "lo": 0.1048, "hi": 0.1125, "p_beats_MWPM": 1.000, "delta_vs_MWPM": -0.0416}
+      }
+    },
+    {
+      "experiment": "surface_code_bZ_d5_r05_center_5_5",
+      "detectors": 120, "shots_test": 25000, "status": "final",
+      "decoders": {
+        "MWPM(circuit)":               {"ler": 0.1412, "lo": 0.1369, "hi": 0.1455},
+        "MWPM(pij, single-dem)":       {"ler": 0.1388, "lo": 0.1346, "hi": 0.1432, "p_beats_MWPM": 0.965, "delta_vs_MWPM": -0.0023},
+        "MWPM(pij, crossfold)":        {"ler": 0.1392, "lo": 0.1350, "hi": 0.1435, "p_beats_MWPM": 0.938, "delta_vs_MWPM": -0.0020},
+        "GNN-nopij (direct)":          {"ler": 0.2456, "lo": 0.2403, "hi": 0.2509, "p_beats_MWPM": 0.000, "delta_vs_MWPM": 0.1044},
+        "GNN-pij (direct)":            {"ler": 0.2372, "lo": 0.2320, "hi": 0.2425, "p_beats_MWPM": 0.000, "delta_vs_MWPM": 0.0961},
+        "GNN-pij (resid on MWPM-pij)": {"ler": 0.1388, "lo": 0.1346, "hi": 0.1431, "p_beats_MWPM": 0.967, "delta_vs_MWPM": -0.0024, "residual_threshold": 0.65},
+        "Google pymatching":           {"ler": 0.1412, "lo": 0.1369, "hi": 0.1455},
+        "Google correlated_matching":  {"ler": 0.1228, "lo": 0.1188, "hi": 0.1269, "p_beats_MWPM": 1.000, "delta_vs_MWPM": -0.0184},
+        "Google tensor_network":       {"ler": 0.0998, "lo": 0.0962, "hi": 0.1036, "p_beats_MWPM": 1.000, "delta_vs_MWPM": -0.0413}
+      }
+    },
+    {
+      "experiment": "surface_code_bX_d5_r09_center_5_5",
+      "detectors": 216, "shots_test": 25000, "status": "baselines-final; GNN pending",
+      "decoders": {
+        "MWPM(circuit)":               {"ler": 0.2601, "lo": 0.2547, "hi": 0.2656},
+        "MWPM(pij, single-dem)":       {"ler": 0.2596, "lo": 0.2542, "hi": 0.2650, "p_beats_MWPM": 0.593, "delta_vs_MWPM": -0.0005},
+        "MWPM(pij, crossfold)":        {"ler": 0.2584, "lo": 0.2530, "hi": 0.2638, "p_beats_MWPM": 0.809, "delta_vs_MWPM": -0.0017},
+        "GNN-pij (direct)":            null,
+        "GNN-pij (resid on MWPM-pij)": null,
+        "Google pymatching":           {"ler": 0.2601, "lo": 0.2547, "hi": 0.2656},
+        "Google correlated_matching":  {"ler": 0.2276, "lo": 0.2224, "hi": 0.2328},
+        "Google tensor_network":       {"ler": 0.1911, "lo": 0.1863, "hi": 0.1960}
+      }
+    },
+    {
+      "experiment": "surface_code_bZ_d5_r09_center_5_5",
+      "detectors": 216, "shots_test": 25000, "status": "baselines-final; GNN pending",
+      "decoders": {
+        "MWPM(circuit)":               {"ler": 0.2456, "lo": 0.2403, "hi": 0.2510},
+        "MWPM(pij, single-dem)":       {"ler": 0.2401, "lo": 0.2348, "hi": 0.2454, "p_beats_MWPM": 0.999, "delta_vs_MWPM": -0.0056},
+        "MWPM(pij, crossfold)":        {"ler": 0.2409, "lo": 0.2356, "hi": 0.2462, "p_beats_MWPM": 0.995, "delta_vs_MWPM": -0.0048},
+        "GNN-pij (direct)":            null,
+        "GNN-pij (resid on MWPM-pij)": null,
+        "Google pymatching":           {"ler": 0.2456, "lo": 0.2403, "hi": 0.2510},
+        "Google correlated_matching":  {"ler": 0.2143, "lo": 0.2092, "hi": 0.2194},
+        "Google tensor_network":       {"ler": 0.1798, "lo": 0.1750, "hi": 0.1846}
+      }
+    }
+  ]
+}

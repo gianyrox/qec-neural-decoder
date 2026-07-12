@@ -81,8 +81,13 @@ deeper" path. Progress so far and next steps:
 1. **Structure-aware referee on the honest latency frontier — DONE** (`../src/referee_frontier.py`,
    3 seeds): the structure-aware referee is *dominated* by cheap confidence-gating once charged
    its compute (see §2). Honest negative — the routing policy is cheap-confidence, not a heavy net.
-2. **Structure-aware residual** (GNN over the matching graph consuming the `pij` correlation
-   prior) — still the open lever for the residual; the flat model can't see the correlated signal.
-3. **Compiled Union-Find** — turns the cascade's compiled-cost win into a measured one.
+2. **Structure-aware residual (GNN + pij prior) on real hardware — DONE** (`residual-gnn/`):
+   still does not beat MWPM. Direct GNN 0.256 vs MWPM 0.150; as a residual it never fires
+   (pij-reweighted MWPM nudges −0.0018, n.s. p≈0.94), while Google's correlated-matching (0.132)
+   and tensor-network (0.109) win (p=1.0). Concrete negative — the compact GNN can't capture the
+   correlated signal the engineered decoders do; needs AlphaQubit-scale.
+3. **Compiled Union-Find — DONE** (`cascade-compiled/`): the cascade's win does not survive
+   measurement on the repetition graph (r≈1.1); should reappear on the surface code — the one
+   clearly open lever left.
 
 Reproduce any MVP: `python innovations/<name>/<name>_mvp.py` (CPU, `.venv`).

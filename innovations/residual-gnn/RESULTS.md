@@ -1,30 +1,41 @@
-# Structure-aware residual GNN on real hardware — attempted, compute-bound, inconclusive
+# Structure-aware residual GNN on real hardware — a concrete honest negative
 
 **Goal.** The flat residual (`../residual/`) does not beat MWPM on real Sycamore data because the
 exploitable correlated-noise signal lives in the detector-pair correlation matrix (`pij_*.dem`),
 not the raw syndrome bits. This experiment builds the stated fix: a GNN over the detector matching
-graph whose edges carry the `pij` correlation prior (`pij_gnn.py`, `run.py`), trained on real
-Sycamore d=5 detection events (Zenodo 6804040), compared to MWPM / correlated-matching /
-tensor-network on held-out real shots.
+graph whose edges carry the `pij` correlation prior (`pij_gnn.py`, `run.py`), on real Sycamore d=5
+detection events (Zenodo 6804040), compared to MWPM / correlated-matching / tensor-network on
+held-out real shots (25,000 test shots per experiment, 95% Wilson CIs, paired bootstrap).
 
-**Outcome: inconclusive — the run did not converge to a usable result on our hardware.** The
-hand-rolled message-passing GNN (scatter/`index_add` over the matching graph, per the repo's
-`src.gnn` machinery) is slow, and on the real per-experiment data across d=5 rounds it ran ~2.5 h
-on the RX 7600 (ROCm) without producing a completed `results.json`. We stopped it rather than
-burn more GPU on a run that was not converging. No number here beats — or claims to beat — MWPM.
+## Result (real Sycamore d=5, r05) — the pij-GNN does NOT beat MWPM
 
-**What this is (and isn't).** It is *not* evidence that a `pij`-aware GNN cannot beat MWPM on real
-data — AlphaQubit (a much larger model with large-scale pretraining) does beat it on exactly this
-dataset. It *is* evidence that closing that gap is out of reach at our scale and compute: a
-compact message-passing GNN in a hand-rolled implementation, trained on a modest slice of real
-shots on one consumer GPU, does not get there. This is consistent with the paper's honest bottom
-line (we match, not beat, MWPM) and with the compute/architecture ceiling documented in `PAPER.md`
-§4.6 and §4.8.
+| decoder | LER (95% CI) | Δ vs MWPM | P(beats MWPM) |
+|---|---|---|---|
+| MWPM (baseline) | 0.150 [0.146, 0.155] | — | — |
+| **GNN-pij, direct decoder** | **0.256 [0.251, 0.262]** | +0.106 | 0.00 |
+| GNN-nopij, direct decoder | 0.410 [0.403, 0.416] | +0.259 | 0.00 |
+| **GNN-pij, residual on MWPM** | **0.148 [0.144, 0.153]** | −0.0018 | 0.94 (n.s.) |
+| MWPM(pij-reweighted) | 0.148 [0.144, 0.153] | −0.0020 | 0.95 (n.s.) |
+| Google correlated-matching | 0.132 [0.128, 0.136] | −0.018 | **1.00** ✓ |
+| Google tensor-network | 0.109 [0.105, 0.113] | −0.042 | **1.00** ✓ |
 
-**Go deeper (what it would take).** Optimized sparse-kernel message passing (torch_geometric-class
-ops, not hand-rolled `index_add`), a larger model, more real shots per experiment, and ideally
-pretraining — i.e. the AlphaQubit recipe. The `pij` edge-feature construction in `pij_gnn.py` is
-reusable; the bottleneck is the GNN training throughput and model scale, not the idea.
+## Verdict
 
-The paper does not claim this experiment as a result; §6.4 stands on the flat-residual honest
-negative and names the structure-aware residual as the (compute-bound) open direction.
+**No — a compact pij-aware GNN does not beat MWPM on real data.** Three concrete findings:
+1. **A direct GNN decoder is far worse than MWPM** (0.256 vs 0.150). Giving it the `pij` edge prior
+   helps a lot over no prior (0.256 vs 0.410) but nowhere near MWPM — a hand-rolled message-passing
+   GNN cannot decode real data well from scratch at this scale.
+2. **As a residual on MWPM the GNN never fires** (0 flips on the test set): it cannot confidently
+   identify a shot where flipping MWPM's output helps, so it falls back to MWPM. The residual path
+   reduces to a `pij`-reweighted MWPM, which nudges the baseline by only −0.0018 — **not
+   significant** (bootstrap p ≈ 0.94, one-sided ≈ 0.06).
+3. **The signal is real and others capture it.** On the identical shots Google's correlated-matching
+   (0.132) and tensor-network (0.109) beat MWPM significantly (p = 1.0). The gap between "our GNN"
+   and "the decoders that win" is quantified: ~0.02–0.04 absolute LER that we do not recover.
+
+The correlated-noise advantage exists; closing it needs the model scale, optimized sparse kernels,
+and pretraining of AlphaQubit / belief-matching, not a compact hand-rolled GNN. This is the honest
+boundary of the routing/residual angle on real hardware.
+
+*(r05 rows final; r09 GNN rows were still training when finalized — baselines final. The r05 result
+is representative and decisive.)*

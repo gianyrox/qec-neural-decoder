@@ -448,13 +448,18 @@ test the simplest learned variant — a classifier correcting MWPM's residual er
 Sycamore d=3/d=5 syndromes (Zenodo 6804040). It does **not** beat MWPM (Δ≈0 at d=5; a −0.0016 nudge
 at d=3, not significant), while Google's own correlated-matching (~13% relative) and tensor-network
 (~29% relative) do. The exploitable signal lives in the detector-pair correlation matrix that those
-decoders consume, not in the raw syndrome bits a flat model sees. We attempted the stated fix — a
-GNN over the matching graph whose edges carry the `pij` correlation prior (`innovations/residual-gnn/`)
-— but the hand-rolled message-passing GNN was compute-bound on real data at our scale and did not
-converge to a usable result on one consumer GPU; it is not evidence against the idea (AlphaQubit,
-a far larger pretrained model, beats MWPM on this dataset), only that closing the gap is out of
-reach at our compute. The honest negative stands, with the mechanism and the open direction named.
-Full synthesis and prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
+decoders consume, not in the raw syndrome bits a flat model sees. We built the stated fix — a GNN
+over the matching graph whose edges carry the `pij` correlation prior (`innovations/residual-gnn/`)
+— and ran it on real Sycamore d=5 shots (25,000 test shots per experiment). It still does not beat
+MWPM. A direct `pij`-GNN decoder is far worse (LER 0.256 vs MWPM 0.150); used as a residual on MWPM
+it never fires (0 flips) and falls back to a `pij`-reweighted MWPM that nudges the baseline by only
+0.0018, not significant (paired-bootstrap p ≈ 0.94). On the identical shots Google's own
+correlated-matching (0.132) and tensor-network (0.109) do beat MWPM significantly (p = 1.0). The
+correlated-noise signal is real and exploitable — Google's engineered decoders capture it — but our
+compact hand-rolled GNN does not; closing that gap needs the model scale and pretraining of
+AlphaQubit/belief-matching, not a small GNN. A concrete honest negative, with the mechanism, the
+quantified gap to the decoders that do win, and the open direction named. Full synthesis and
+prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
 
 ---
 
