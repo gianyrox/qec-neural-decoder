@@ -86,8 +86,12 @@ deeper" path. Progress so far and next steps:
    (pij-reweighted MWPM nudges −0.0018, n.s. p≈0.94), while Google's correlated-matching (0.132)
    and tensor-network (0.109) win (p=1.0). Concrete negative — the compact GNN can't capture the
    correlated signal the engineered decoders do; needs AlphaQubit-scale.
-3. **Compiled Union-Find — DONE** (`cascade-compiled/`): the cascade's win does not survive
-   measurement on the repetition graph (r≈1.1); should reappear on the surface code — the one
-   clearly open lever left.
+3. **Compiled Union-Find, repetition + surface — DONE** (`cascade-compiled/`, `cascade-surface/`):
+   on the repetition graph the cascade's win doesn't survive measurement (r≈1.1). On the surface
+   code (correct 2D UF, validated) the premise is **confirmed and measured** — r = UF/MWPM falls
+   1.25→1.03→0.94 at d=5/7/9, so UF is measured *faster* than MWPM at d≥9 (first UF latency win).
+   But the cascade still doesn't win at d=7/9: r clears the 0.82 break-even only near d≈13–15, and
+   the raw-syndrome MLP first tier is near-random on the 2D code. Needs larger d + a 2D-capable
+   first tier (CNN/GNN).
 
 Reproduce any MVP: `python innovations/<name>/<name>_mvp.py` (CPU, `.venv`).

@@ -433,11 +433,22 @@ and a 20× speedup — 64.8 µs → ~2–3.5 µs) to test that model against mea
 because on a 48-node repetition graph PyMatching's Blossom is already near-linear — there is
 nothing to undercut. On measured wall-clock the three-tier stack is slower at every operating point
 (52% slower at matched accuracy) and dominates 0% of the two-tier frontier. The algorithmic claim
-(three-tier wins if r ≤ 0.82) holds, but that regime is not reached on a small graph. It should
-reappear on the surface code, where MWPM's cost is super-linear in distance while Union-Find stays
-near-linear, pushing r below the break-even — untested here, and the honest next step. A third
-tentative win that does not survive contact with measurement.
-(`innovations/cascade-compiled/`.)
+(three-tier wins if r ≤ 0.82) holds, but that regime is not reached on a small graph.
+
+We tested whether it reappears on the surface code, where MWPM's cost is super-linear in distance
+while Union-Find stays near-linear. This needed a correct surface-code Union-Find — the repetition
+version is wrong on the 2D code (its single collapsed boundary lets peeling route a correction
+across a homologically non-trivial path); the fix is a degree-1 virtual node per boundary edge, so
+boundary clusters stay separate (`innovations/cascade-surface/`, validated: LER within ~1.7–3× of
+MWPM, 97–98% agreement, error-suppressing below threshold). The premise is **confirmed and
+measured**: the cost ratio r = UF/MWPM falls monotonically with distance — 1.25 (d=5), 1.03 (d=7),
+**0.94 (d=9)** — so Union-Find is measured *faster* than MWPM at d ≥ 9 (13.1 µs vs 14.0 µs), the
+first Union-Find latency win here. But the *cascade* still does not win at d = 7 or 9 (1.8–1.9×
+slower at matched accuracy), for two measured reasons: r clears the 0.82 break-even only near
+d ≈ 13–15, and the raw-syndrome MLP first tier is near-random on the 2D code (standalone LER 0.35
+at d=7), so there is no cheap triage. The scaling premise is real and now measured; the cascade
+needs both larger distance and a 2D-capable first tier (CNN/GNN) — the honest, specific next step.
+(`innovations/cascade-compiled/`, `innovations/cascade-surface/`.)
 
 ### 6.4 A learned residual on real hardware — an honest negative
 
