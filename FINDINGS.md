@@ -624,7 +624,7 @@ MWPM, and three MVPs find real headroom there.
 |---|---|---|
 | **hard-syndromes** | fixable | **92.6%** of the fast decoder's errors are MWPM-decodable (7.4% intrinsic) |
 | **referee** | learned escalation wins past ~20% budget | 40%: LER **0.0229 vs 0.0307**, error-recall **90% vs 84%** (non-overlapping CIs) |
-| **cascade** | cheap exact middle tier wins on compiled cost | MWPM-accuracy at **1.12 µs vs 2.67 µs (2.4×)** via fast→Union-Find→MWPM |
+| **cascade** | cheap approximate middle tier wins on compiled cost | MWPM-accuracy at **1.12 µs vs 2.67 µs (2.4×)** via fast→Union-Find→MWPM |
 | **residual** | honest negative | flat residual ≈ MWPM on real Sycamore; the signal is in the `pij` correlation matrix, not raw bits |
 
 **The through-line:** 93% of a learned decoder's errors are recoverable by escalation, a learned

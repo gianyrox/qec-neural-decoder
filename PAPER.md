@@ -72,6 +72,12 @@ This paper maps that trade-off explicitly. Contributions:
 5. **Validation on real hardware** (§4.7): on Google's Sycamore d=3/d=5 syndromes our MWPM
    reproduces Google's own pymatching to the digit, and Google's advanced decoders beat plain
    matching there — the real-noise advantage that motivates learned decoders.
+6. **Cost-aware routing between fast and exact decoders** (§6): four decoder patterns — a
+   fixable-vs-intrinsic error diagnostic, a decoupled learned escalation referee, a
+   fast→Union-Find→MWPM cascade, and a learned residual on real hardware — each placed under the
+   same honest-latency methodology with its prior art cited inline. We claim the framing and two
+   specific quantifications, not the primitives, and report that our decoders match rather than
+   beat MWPM.
 
 All results are reproducible from the repository with fixed seeds; LERs carry 95% Wilson
 confidence intervals and decoder comparisons carry bootstrap significance tests.
@@ -326,7 +332,78 @@ against real hardware and a reference decoder. A fuller comparison is in
 
 ---
 
-## 6. Limitations and open problems
+## 6. Cost-aware routing between fast and exact decoders
+
+The results above match, but do not beat, MWPM. Two attempts to beat it with a *better single
+decoder* fail here — the transformer loses at distance seven (§4.8), and a learned residual does
+not beat MWPM on real hardware (§6.4 below). The leverage is instead in **routing** between a
+cheap fast decoder and exact MWPM. None of the four patterns in this section is a new idea; each
+has direct prior art, cited inline. Our contribution is to place all four under one honest
+accuracy-vs-latency methodology on shared data, plus two specific quantifications we did not find
+pre-stated in this form. We under-claim the ideas and report the numbers.
+
+### 6.1 Which errors are fixable — a diagnostic for a learned decoder
+
+Splitting a learned decoder's logical errors into *fixable* (the reference decoder gets them
+right, so the gap is recoverable) and *intrinsic* (the reference also fails) is gap-to-optimal
+bookkeeping, standard since maximum-likelihood decoding (Bravyi, Suchara & Vargo 2014) and used
+to bound matching's headroom (Harmony, arXiv:2401.12434). Applied as a per-regime diagnostic to a
+*learned* decoder, on the surface code d=5 (circuit-level, p=0.005): of the fast decoder's logical
+errors, **92.6%** [91.7, 93.5] are fixable and **7.4%** [6.5, 8.3] are intrinsic. On syndromes the
+reference decodes correctly the fast net still errs 10% of the time; on syndromes the reference
+fails, the net is at 50.7% — a coin flip. Hardness is driven by defect load (wrong shots carry
+syndrome weight 11.3 vs 7.9, Cohen's d = 0.86), and is predictable — syndrome weight alone gives
+AUC 0.74. The learned decoder's accuracy gap is a recoverable decoder gap, which motivates
+escalation. Caveat: "intrinsic" is relative to the reference decoder we run (MWPM), a proxy for
+optimality, not true maximum-likelihood.
+
+### 6.2 A learned referee as the escalation gate
+
+Confidence-gated escalation to MWPM is established (Overwater et al. 2022; Meinerz, Park & Trebst
+2021; "Decoder Switching," Toshio et al. 2025; and our own arXiv:2607.05814). Dentelski et al.
+(2026, arXiv:2606.08758) further show a *learned* confidence signal — a decoder's own logit — beats
+MWPM's analytic gap for post-selection. Our increment is to decouple the signal from the decoder:
+a **separately trained referee** whose target is "does the fast decoder commit a logical error
+here," wired to the escalation decision rather than to abort. On surface d=5 this referee ranks the
+fast decoder's errors better than its own confidence (ROC-AUC 0.856 vs 0.824). On an escalation
+budget it ties confidence below ~10% and wins above it: at 40% escalation it cuts hybrid LER from
+0.0307 to 0.0229 (non-overlapping CIs) and catches 90% of errors versus confidence's 84%. This is a
+selective-classification increment on Dentelski, not a new architecture, and a full claim requires
+beating the MWPM gap as well as softmax confidence.
+
+<!-- §6.2b honest latency-frontier + structure-aware referee result appended when the GPU run lands -->
+
+### 6.3 A cost-optimal cascade — fast net → Union-Find → MWPM
+
+Cheap-then-expensive cascades and neural pre-decoders are well-established: the lazy/hierarchical
+decoder (Delfosse 2020), local-plus-global matching (Chamberland et al. 2023), neural pre-decoders
+(Chamberland et al. 2026), neural-local-plus-Union-Find-global (Meinerz et al. 2021), and adaptive
+predecoding (Promatch, Vittal et al. 2024). We build the natural three-tier stack fast MLP →
+Union-Find → MWPM on the repetition code d=7. Union-Find is a **near-linear approximate** decoder,
+not exact — its LER (0.0265) sits ~1.9× above MWPM's (0.0140) with 98% agreement, and it serves as
+a cheap middle tier that absorbs the medium-hard syndromes so only the hardest reach MWPM. On the
+honest compiled-cost frontier the three-tier stack reaches MWPM-level accuracy at 1.12 µs versus the
+two-tier hybrid's 2.67 µs (2.4×), dominant for any Union-Find/MWPM cost ratio ≤ 0.82. On measured
+wall-clock it loses, because our Union-Find is pure Python (64.8 µs/shot) — an implementation
+artifact that vanishes once compiled, reported in both panels. The contribution is the honest
+operating-point analysis of the stack, not the cascade idea or an "exact" middle tier.
+
+### 6.4 A learned residual on real hardware — an honest negative
+
+Exploiting correlated hardware noise on top of matching is well-solved: correlated matching (Fowler
+2013), belief-matching (Higgott et al. 2023), tensor-network decoding, and AlphaQubit (Bausch et
+al. 2024), which learns correlated noise end-to-end and beats MWPM on the same Sycamore data. We
+test the simplest learned variant — a classifier correcting MWPM's residual errors — on real Google
+Sycamore d=3/d=5 syndromes (Zenodo 6804040). It does **not** beat MWPM (Δ≈0 at d=5; a −0.0016 nudge
+at d=3, not significant), while Google's own correlated-matching (~13% relative) and tensor-network
+(~29% relative) do. The exploitable signal lives in the detector-pair correlation matrix that those
+decoders consume, not in the raw syndrome bits a flat model sees. The honest negative, with the
+mechanism and the fix (a structure-aware residual over the matching graph). Full synthesis and
+prior-art audit: `innovations/README.md`, `docs/innovations-prior-art.md`.
+
+---
+
+## 7. Limitations and open problems
 
 - Simulated distances are small (d ≤ 7); real-hardware validation is d ≤ 5.
 - Learned decoders here match MWPM at best (via the hybrid); they do not beat it standalone.
@@ -340,7 +417,7 @@ against real hardware and a reference decoder. A fuller comparison is in
 
 ---
 
-## 7. Conclusion
+## 8. Conclusion
 
 Real-time QEC decoding is a three-way trade-off, and the honest way to study it is to put
 accuracy and latency on one chart with the real-time budget drawn. Under that discipline a

@@ -19,11 +19,11 @@ real headroom; the fourth is the honest counter-example.
 |---|---|---|---|
 | **hard-syndromes** | what does the fast decoder get wrong, and is it fixable? | **fixable** | **92.6%** of its errors are MWPM-decodable (only 7.4% intrinsic) |
 | **referee** | can a learned "will-it-err" net escalate smarter than confidence? | **yes, past ~20% budget** | 40% escalation: LER **0.0229 vs 0.0307**, error-recall **90% vs 84%** |
-| **cascade** | does a cheap exact middle tier (Union-Find) beat the 2-tier hybrid? | **yes, on compiled cost** | MWPM-accuracy at **1.12 µs vs 2.67 µs (2.4×)** |
+| **cascade** | does a cheap approximate middle tier (Union-Find) beat the 2-tier hybrid? | **yes, on compiled cost** | MWPM-accuracy at **1.12 µs vs 2.67 µs (2.4×)** |
 | **residual** | can a learned correction beat MWPM on real hardware? | **no (honest)** | Δ≈0, not significant; the signal is in the correlation matrix, not raw bits |
 
 Read together: **93% of a fast decoder's errors are recoverable by escalation (hard-syndromes),
-a learned referee escalates smarter than confidence (referee), and a cheap exact middle tier
+a learned referee escalates smarter than confidence (referee), and a cheap approximate middle tier
 makes escalation cheaper (cascade)** — a coherent "cost-aware routing" story with measured
 gains. The residual MVP is the honest boundary: a *flat* learned decoder cannot beat MWPM on
 real correlated noise, which is exactly why the routing angle (not a new standalone net) is the
@@ -49,8 +49,8 @@ available.
 
 ### 3. Cost-optimal cascade (`cascade/`)
 A 3-tier decoder **fast MLP → Union-Find → MWPM** (a real Delfosse–Nickerson UF was needed;
-greedy pairing failed validation). The cheap exact middle tier (UF LER 0.0265 vs MWPM 0.0140,
-98% agreement, near-linear) absorbs the medium-hard cases. **On the honest compiled-cost
+greedy pairing failed validation). The cheap approximate middle tier (near-linear UF, LER 0.0265 vs MWPM 0.0140 — ~1.9× worse
+but 98% agreement) absorbs the medium-hard cases. **On the honest compiled-cost
 frontier the 3-tier decisively beats the 2-tier hybrid — MWPM-level accuracy at 1.12 µs vs
 2.67 µs (2.4×)**, dominant for any UF/MWPM cost ratio ≤ 0.82. Caveat reported straight: our UF
 is pure Python (64.8 µs/shot), so it loses on *measured* wall-clock until compiled — an
