@@ -1,4 +1,4 @@
-"""Core correctness tests. Run:  python -m pytest tests/ -q   (or  python tests/test_core.py)
+"""Core correctness tests. Run: python -m pytest tests/ -q (or python tests/test_core.py)
 
 These guard the properties the whole study rests on: the codes build with the right shapes,
 sampling is deterministic under a seed, MWPM decodes below threshold, the statistics are
@@ -90,7 +90,7 @@ def test_shots_for_precision_monotone():
 def test_bootstrap_diff_detects_clear_winner():
     obs = np.zeros((2000, 1), np.uint8)
     a = obs.copy(); a[:20] = 1          # A wrong on 20
-    b = obs.copy(); b[:200] = 1         # B wrong on 200 -> A clearly better
+    b = obs.copy(); b[:200] = 1         # B wrong on 200 -> A better
     r = bootstrap_diff(a, b, obs, reps=500, seed=0)
     assert r["p_a_better"] > 0.99 and r["delta"] < 0
 

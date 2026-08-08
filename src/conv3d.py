@@ -1,17 +1,17 @@
-"""An EXACT 2D-structure decoder for the surface code — Conv3d over the real (x, y, t)
+"""An EXACT 2D-structure decoder for the surface code, Conv3d over the real (x, y, t)
 lattice.
 
 Everything before this reshaped the syndrome to (time × flattened-space) and ran a 2D conv.
 That flattening throws away the surface code's true 2D adjacency: two checks next to each
 other on the lattice can land far apart in the flattened ordering, so the conv's locality
 prior is weaker than it should be (FINDINGS §8, §9). The fix is to keep the geometry: place
-each detector at its real (t, y, x) cell and convolve with a 3D kernel that sees genuine
-space-space-time neighbours — the exact structure MWPM's matching graph has, and the exact
+each detector at its real (t, y, x) cell and convolve with a 3D kernel that sees
+space-space-time neighbours, the exact structure MWPM's matching graph has, and the exact
 structure AlphaQubit's per-round 2D conv exploits.
 
 `grid_layout_3d` builds the (T, Y, X) index grid from Stim's (x, y, time) detector
-coordinates (empty cells — the checkerboard's other colour — stay -1 → 0). `Conv3dDecoder`
-runs two small 3D convs, keeps every position (flatten, not pool — global pooling destroys
+coordinates (empty cells, the checkerboard's other colour, stay -1 → 0). `Conv3dDecoder`
+runs two small 3D convs, keeps every position (flatten rather than pool; global pooling destroys
 the parity that determines the logical flip, FINDINGS §6), and a tiny head reads the flip.
 
 Falls back gracefully on the repetition code (one spatial axis → Y=1, a degenerate 3D conv).
@@ -24,19 +24,19 @@ import stim
 
 def grid_layout_3d(circuit: stim.Circuit):
     """Map each detector to a (t, y, x) cell from its (x, y, time) coordinates.
-    Returns (T, Y, X, idx_grid) where idx_grid[t, y, x] = detector index (or -1).
+ Returns (T, Y, X, idx_grid) where idx_grid[t, y, x] = detector index (or -1).
 
-    Time is the LAST coordinate axis (Stim convention). The two leading spatial axes are
-    the surface-code lattice; if there is only one spatial axis (repetition code), Y is
-    collapsed to size 1 so the same Conv3d path still runs."""
+ Time is the LAST coordinate axis (Stim convention). The two leading spatial axes are
+ the surface-code lattice; if there is only one spatial axis (repetition code), Y is
+ collapsed to size 1 so the same Conv3d path still runs."""
     coords = circuit.get_detector_coordinates()
     n = circuit.num_detectors
     ndim = max(len(coords[i]) for i in range(n))
     ts = sorted({coords[i][-1] for i in range(n)})
-    if ndim >= 3:                                   # (x, y, time) — surface code
+    if ndim >= 3:                                   # (x, y, time), surface code
         xs = sorted({coords[i][0] for i in range(n)})
         ys = sorted({coords[i][1] for i in range(n)})
-    else:                                           # (x, time) — repetition code
+    else:                                           # (x, time), repetition code
         xs = sorted({coords[i][0] for i in range(n)})
         ys = [0.0]
     t_of = {v: j for j, v in enumerate(ts)}

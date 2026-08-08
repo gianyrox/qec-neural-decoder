@@ -3,13 +3,13 @@
 MWPM is the standard decoder the whole field measures against (Google, Riverlane, every
 surface-code paper). The idea: the detector error model is a graph whose edges are
 error mechanisms, each with a weight = -log(probability). A syndrome lights up a set of
-detector nodes; MWPM finds the minimum-total-weight set of edges that pairs them up —
-i.e. the most likely combination of errors that would produce exactly this syndrome —
+detector nodes; MWPM finds the minimum-total-weight set of edges that pairs them up, 
+i.e. the most likely combination of errors that would produce exactly this syndrome, 
 and reads off which logical observables that flips. PyMatching (Blossom + local search)
 solves it exactly and fast.
 
-MWPM is accurate and, on the repetition/surface code, quite fast — which is exactly why
-it is the honest bar a neural decoder must clear on BOTH axes: a neural decoder is only
+MWPM is accurate and, on the repetition/surface code, fast, which is exactly why
+it is the bar a neural decoder must clear on BOTH axes: a neural decoder is only
 interesting if it is at least as accurate AND competitive (or faster) in latency. That
 comparison is the whole point of this project.
 """
@@ -43,6 +43,6 @@ class MWPMDecoder:
 
 def logical_error_rate(predictions: np.ndarray, observables: np.ndarray) -> float:
     """Fraction of shots where the predicted observable flips disagree with the truth.
-    A shot is a logical error iff ANY observable is mispredicted."""
+ A shot is a logical error iff ANY observable is mispredicted."""
     wrong = (predictions != observables).any(axis=1)
     return float(wrong.mean())

@@ -1,19 +1,19 @@
-"""A small convolutional decoder — the structure-aware fast-path.
+"""A small convolutional decoder, the structure-aware fast-path.
 
 Why a CNN. The engineered neighbor-XOR features (src/features.py) gave the network the
 *locality signal* but a flat MLP still has to relearn the same local rule at every grid
 position independently, so it needs lots of data and still degrades with distance. A
-convolution applies ONE shared local filter across the whole space-time grid — it learns
+convolution applies ONE shared local filter across the whole space-time grid, it learns
 the defect rule once and reuses it everywhere. That weight-sharing is exactly the prior
-MWPM has by construction, and it is why the field's decoders are CNNs/GNNs, not MLPs.
+MWPM has by construction, and it is why the field's decoders are CNNs/GNNs rather than MLPs.
 
 The syndrome is reshaped to its (time × space) grid (from Stim detector coordinates), a
 couple of small 2-D convolutions extract local defect patterns, global pooling makes the
 head size-independent, and a tiny fully-connected head predicts the logical flip. The net
-stays small, so its FLOP-intrinsic latency (src/latency.py) is still ~flat and tiny — the
+stays small, so its FLOP-intrinsic latency (src/latency.py) is still ~flat and tiny, the
 whole point is accuracy-at-scale WITHOUT giving up the ns-scale latency.
 
-Runs on GPU (ROCm/CUDA) if available, else CPU — a small CNN trains fast either way.
+Runs on GPU (ROCm/CUDA) if available, else CPU, a small CNN trains fast either way.
 """
 from __future__ import annotations
 import time
@@ -35,7 +35,7 @@ class CNNDecoder:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         C1, C2 = channels
         # Convolutions share a local defect filter across the grid (the structure prior),
-        # then FLATTEN — keeping every position — so the head can read the GLOBAL parity of
+        # then FLATTEN, keeping every position, so the head can read the GLOBAL parity of
         # the defect pattern. Global pooling was wrong here: averaging destroys the parity
         # that determines the logical flip.
         self._C2 = C2

@@ -1,8 +1,8 @@
-"""A structure-aware GNN decoder that consumes Google's pij correlation prior — the one
+"""A structure-aware GNN decoder that consumes Google's pij correlation prior, the one
 untested path to beating MWPM on real Sycamore data.
 
 The flat learned residual (innovations/residual/) could not beat MWPM because the exploitable
-correlated-noise signal is not in the raw syndrome bits — it lives in the detector-pair
+correlated-noise signal is not in the raw syndrome bits, it lives in the detector-pair
 correlation matrix (`pij_*.dem`) that Google's correlated-matching and tensor-network decoders
 consume to *reweight the matching graph*. This decoder gives a learned model that same signal:
 message passing runs on the matching graph, and every edge carries the circuit-modeled AND the
@@ -11,10 +11,10 @@ So the network can learn how to trust each edge exactly the way correlated match
 read a global parity for the logical observable.
 
 Two heads are supported:
-  - "direct"  : predict the logical observable outright.
-  - "residual": predict a correction bit XOR-ed onto a base decoder's prediction (base = MWPM
-                on the circuit DEM, or on the pij DEM). The base already carries the matching
-                optimum; the GNN only has to spot where the correlated prior flips the class.
+ - "direct" : predict the logical observable outright.
+ - "residual": predict a correction bit XOR-ed onto a base decoder's prediction (base = MWPM
+ on the circuit DEM, or on the pij DEM). The base already carries the matching
+ optimum; the GNN only has to spot where the correlated prior flips the class.
 
 Runs on GPU (ROCm/CUDA) if available.
 """
@@ -34,8 +34,8 @@ def _torch():
 class PijGNN:
     """GNN over the matching graph with pij-informed edge gating.
 
-    use_pij=False drops the pij features (ablation: circuit-only edges) so we can isolate
-    exactly how much the correlation prior buys.
+ use_pij=False drops the pij features (ablation: circuit-only edges) so we can isolate
+ exactly how much the correlation prior buys.
     """
 
     def __init__(self, folder, hidden=64, layers=4, seed=0,
@@ -129,7 +129,7 @@ class PijGNN:
     def fit(self, detectors, targets, epochs=40, batch=1024, lr=1e-3,
             val=None, patience=8, verbose=False):
         """Train to predict `targets` (0/1 per shot): the logical observable (direct) or the
-        correction bit (residual). Early-stops on validation BCE if `val=(Xv,yv)` given."""
+ correction bit (residual). Early-stops on validation BCE if `val=(Xv,yv)` given."""
         torch = _torch()
         X = self._x(detectors)
         y = torch.from_numpy(targets.astype(np.float32)).to(self.device)

@@ -1,14 +1,14 @@
-"""The lookup-table decoder: the fastest possible, and the honest counterexample.
+"""The lookup-table decoder: the fastest possible, and the counterexample.
 
 Build a dictionary from every syndrome SEEN IN TRAINING to the most-likely observable
-flip for that syndrome. Decoding is then an O(1) hash lookup — no matching, no matrix
+flip for that syndrome. Decoding is then an O(1) hash lookup, no matching, no matrix
 multiply. It is the fastest decoder there is, and it anchors the "fast" corner of the
 accuracy-vs-latency frontier.
 
-Its honest limit is memory and coverage: the number of distinct syndromes grows
+Its limit is memory and coverage: the number of distinct syndromes grows
 exponentially with the number of detectors, so the table (a) explodes in size and (b)
 misses syndromes never seen in training (we fall back to "no flip" on a miss). That is
-exactly why lookup decoding does not scale — and showing that tradeoff on the same chart
+exactly why lookup decoding does not scale, and showing that tradeoff on the same chart
 as MWPM and the neural decoder is the point. Fast, but only for small codes.
 """
 from __future__ import annotations

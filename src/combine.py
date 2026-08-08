@@ -1,14 +1,14 @@
-"""Combine the winners — properly. The breadth sweep showed naive voting HURTS because
+"""Combine the winners. The breadth sweep showed naive voting HURTS because
 it averages in the failing linear models. Here we combine only the strong nonlinear
 learners, three ways, and put them next to MWPM and the best single model:
 
-  strong_vote : soft-vote of {MLP, random_forest, hist_gbdt} (drop logreg/naive_bayes)
-  stack       : a meta-MLP trained on the strong learners' predicted probabilities
-                (learns WHEN to trust which base model)
-  hybrid       : confidence-gated — MLP fast-path, escalate low-confidence shots to MWPM
-                (the practical 'accurate and fast' combination)
+ strong_vote : soft-vote of {MLP, random_forest, hist_gbdt} (drop logreg/naive_bayes)
+ stack : a meta-MLP trained on the strong learners' predicted probabilities
+ (learns WHEN to trust which base model)
+ hybrid : confidence-gated, MLP fast-path, escalate low-confidence shots to MWPM
+ (the practical 'accurate and fast' combination)
 
-Run:  python -m src.combine            # d=5 by default (where there's a gap to close)
+Run: python -m src.combine # d=5 by default (where there's a gap to close)
 """
 from __future__ import annotations
 import json

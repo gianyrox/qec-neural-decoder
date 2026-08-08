@@ -5,12 +5,12 @@ The cascade MVP (`innovations/cascade/cascade_mvp.py`) showed the 3-tier cascade
 a MODELED compiled-cost frontier, but LOSES on MEASURED wall-clock because its UF is pure
 Python (~65 us/shot vs compiled MWPM's ~2.6 us). This script closes that gap: it swaps in
 the numba-compiled UF (`uf_numba.NumbaUnionFindDecoder`), validates it decodes identically
-to the Python UF, MEASURES its per-shot latency honestly, and re-runs the frontier with
+to the Python UF, MEASURES its per-shot latency, and re-runs the frontier with
 that measured cost substituted for the middle tier -- so the 2-tier-vs-3-tier comparison is
-finally on measured wall-clock, not a projection.
+finally on measured wall-clock rather than a projection.
 
 What it reuses (read-only) from the MVP cache `../cascade/compute_cache.npz`:
-  p1, net_pred, mwpm_pred, uf_pred (Python), uf_diff (Python), truth, net_cost.
+ p1, net_pred, mwpm_pred, uf_pred (Python), uf_diff (Python), truth, net_cost.
 It regenerates the identical test shots (stim seed=2) to run the compiled UF on, re-measures
 MWPM + compiled-UF latency fresh on THIS machine (interleaved, warm batches), and writes
 `results_compiled.json`, `frontier_compiled.png`, and the numbers `RESULTS.md` quotes.
@@ -57,7 +57,7 @@ def pareto_front(points):
 
 
 def measure_latency_median(fn, X, reps=9, warmup=2):
-    """Median per-shot us over `reps` warm timed passes (robust to scheduler jitter)."""
+    """Median per-shot us over `reps` warm timed passes (stable under scheduler jitter)."""
     for _ in range(warmup):
         fn(X[: min(256, len(X))])
     out = []

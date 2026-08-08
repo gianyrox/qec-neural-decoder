@@ -1,22 +1,22 @@
-"""Decode REAL quantum-hardware syndromes — Google's Sycamore surface-code experiment.
+"""Decode REAL quantum-hardware syndromes, Google's Sycamore surface-code experiment.
 
 Everything else in this repo runs on Stim (a simulator). This runs the same decoders on the
 actual detection events from Google's 2023 experiment "Suppressing quantum errors by scaling
-a surface code logical qubit" (Nature 614, 676) — real d=3 and d=5 surface-code memory runs
+a surface code logical qubit" (Nature 614, 676), real d=3 and d=5 surface-code memory runs
 on the Sycamore processor. Data: Zenodo 6804040 (google_qec3v5_experiment_data.zip).
 
 Why this matters. Real hardware has correlated, non-uniform noise that a simulator's uniform
 model does not capture. MWPM decodes from the circuit's *modeled* error graph, so it leaves
 that correlation on the table. A neural decoder TRAINED ON THE REAL DETECTION EVENTS can pick
-up the correlation and beat MWPM — which is the single most-cited reason to use ML decoders,
+up the correlation and beat MWPM, which is the single most-cited reason to use ML decoders,
 and the one result in the landscape doc that was demonstrated on real hardware. This script
 tests exactly that: MWPM (from the experiment's circuit) vs a neural decoder trained on a
 split of the real shots, both scored on held-out real shots.
 
-Each experiment folder holds:  circuit_noisy.stim,  detection_events (b8),  obs_flips_actual.
-We load via Stim, so the format details are Stim's problem, not ours.
+Each experiment folder holds: circuit_noisy.stim, detection_events (b8), obs_flips_actual.
+We load via Stim, so the format details are Stim's problem rather than ours.
 
-Run:  python -m src.hardware /path/to/unzipped/experiment/root
+Run: python -m src.hardware /path/to/unzipped/experiment/root
 """
 from __future__ import annotations
 import glob
@@ -39,7 +39,7 @@ def _find(folder, *names):
 
 def load_experiment(folder):
     """Load (circuit, detection_events uint8 [shots,dets], obs_flips uint8 [shots,obs])
-    from one Google experiment folder, using Stim's shot-data readers."""
+ from one Google experiment folder, using Stim's shot-data readers."""
     circ_path = _find(folder, "circuit_noisy.stim", "circuit.stim", "*.stim")
     det_path = _find(folder, "detection_events.b8", "detection_events*.b8", "detection_events*")
     obs_path = _find(folder, "obs_flips_actual.01", "obs_flips_actual*", "obs_flips*")
@@ -70,8 +70,8 @@ def _google_pred_ler(folder, name, obs_actual, idx):
 
 
 def run(folder, train_frac=0.5, seed=1):
-    """MWPM (from the circuit) vs a neural decoder trained on real shots — both on held-out
-    real shots — with Google's own decoder LERs on the same shots for context."""
+    """MWPM (from the circuit) vs a neural decoder trained on real shots, both on held-out
+ real shots, with Google's own decoder LERs on the same shots for context."""
     circuit, det, obs = load_experiment(folder)
     n = len(det)
     rng = np.random.default_rng(seed)

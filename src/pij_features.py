@@ -1,20 +1,20 @@
 """Turn Google's measured detector-pair correlation matrix (`pij_*.dem`) into edge and
-node features on the surface-code matching graph — the signal correlated-matching / TN use.
+node features on the surface-code matching graph, the signal correlated-matching / TN use.
 
 Background. Plain MWPM decodes from the circuit's *modeled* detector error model (DEM): the
 per-edge weights come from the ideal noise model baked into the Stim circuit. Real Sycamore
 noise is correlated and non-uniform, so those modeled weights are wrong in a structured way.
-Google ships, alongside each experiment, an *empirical* DEM estimated from the actual shots —
-`pij_from_even_for_odd.dem` / `pij_from_odd_for_even.dem` — where every edge probability is
+Google ships, alongside each experiment, an *empirical* DEM estimated from the actual shots, 
+`pij_from_even_for_odd.dem` / `pij_from_odd_for_even.dem`, where every edge probability is
 re-measured from detector-pair correlations (the p_ij matrix). Their correlated-matching and
 tensor-network decoders consume exactly this. Our flat learned residual could not beat MWPM
 because the raw syndrome bits do not carry this per-edge prior; this module hands it to a
 learned decoder as graph features.
 
 Key fact (verified on the data): the circuit DEM matching graph and the pij DEM matching graph
-have the *identical* edge topology — same detector pairs — differing only in weights. So we can
+have the *identical* edge topology, same detector pairs, differing only in weights. So we can
 attach, to every edge of the matching graph, both the modeled and the empirical probability, and
-their difference — which is precisely the correlated-noise signal MWPM throws away.
+their difference, which is precisely the correlated-noise signal MWPM throws away.
 
 `build_pij_graph(folder)` returns everything a GNN needs, with edge features aligned 1:1 to the
 directed `edge_index` (each undirected edge appears twice, u->v and v->u).
@@ -27,7 +27,7 @@ import stim
 
 def _edge_map(matching):
     """{(min(u,v),max(u,v)): (weight, error_probability, flips_obs)} for interior edges;
-    boundary edges (one real endpoint) keyed by (u, -1)."""
+ boundary edges (one real endpoint) keyed by (u, -1)."""
     out = {}
     for e in matching.edges():
         u, v, attr = e[0], e[1], e[2]
@@ -60,13 +60,13 @@ def _clip_logit(p, eps=1e-6):
 def build_pij_graph(folder, pij_file="pij_from_even_for_odd.dem"):
     """Build the matching graph with per-edge circuit+pij features.
 
-    Returns dict with:
-      n           : num detectors
-      edge_index  : int64 [2, E_dir]  (undirected edges, each direction listed once)
-      edge_feat   : float32 [E_dir, Fe]  features per directed edge (see FEAT_NAMES)
-      node_feat   : float32 [n, Fn]   positional (coords + boundary) + aggregated pij node stats
-      circ_gate   : float32 [E_dir]   exp(-circuit_weight), the plain matching gate (ablation)
-      pij_gate    : float32 [E_dir]   exp(-pij_weight),     the correlated-prior gate
+ Returns dict with:
+ n : num detectors
+ edge_index : int64 [2, E_dir] (undirected edges, each direction listed once)
+ edge_feat : float32 [E_dir, Fe] features per directed edge (see FEAT_NAMES)
+ node_feat : float32 [n, Fn] positional (coords + boundary) + aggregated pij node stats
+ circ_gate : float32 [E_dir] exp(-circuit_weight), the plain matching gate (ablation)
+ pij_gate : float32 [E_dir] exp(-pij_weight), the correlated-prior gate
     """
     circ = stim.Circuit.from_file(f"{folder}/circuit_noisy.stim")
     n = circ.num_detectors

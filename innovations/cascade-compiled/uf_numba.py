@@ -10,13 +10,13 @@ IDENTICAL-DECISION GOAL
 -----------------------
 The kernel reproduces the Python decoder's algorithm exactly:
 
-  * union-find over nodes with per-root parity + touches-boundary flags,
-  * synchronous cluster growth: every round, each non-full edge accumulates +1 per
-    odd-cluster endpoint; an edge that has been grown from both sides (counter >= 2)
-    becomes "full" and unions its endpoints; repeat until no odd clusters remain,
-  * peeling: for each erasure component, build a spanning tree (root = boundary if the
-    component touches it), then peel leaves inward, XOR-ing the observable parity of a
-    tree edge whenever the child still carries an odd defect bit.
+ * union-find over nodes with per-root parity + touches-boundary flags,
+ * synchronous cluster growth: every round, each non-full edge accumulates +1 per
+ odd-cluster endpoint; an edge that has been grown from both sides (counter >= 2)
+ becomes "full" and unions its endpoints; repeat until no odd clusters remain,
+ * peeling: for each erasure component, build a spanning tree (root = boundary if the
+ component touches it), then peel leaves inward, XOR-ing the observable parity of a
+ tree edge whenever the child still carries an odd defect bit.
 
 Cluster growth uses integer counters, so the final erasure (set of full edges) is
 independent of iteration order -- it matches the Python version bit-for-bit. Peeling of
@@ -61,15 +61,15 @@ def _decode_one(defects, ndef, B, Ntot, E,
                 inv, is_inv, act):
     """Decode a single syndrome given its defect node indices. Returns (obs, n_full).
 
-    Algorithmically identical to `uf_decoder.UnionFindDecoder.decode_shot`; the speedups
-    are pure bookkeeping (they touch neither the grown-counter semantics nor the peeling
-    traversal, so the decisions are unchanged):
-      * only the nodes that are a defect or a full-edge endpoint ("involved") are swept for
-        oddness each round -- untouched singletons are even by construction;
-      * only edges not yet full ("active") are grown each round -- filled edges are removed;
-      * peeling roots the first DFS at the component's lowest-index node (== the old
-        two-pass root when the component misses the boundary) and only re-roots at the
-        boundary node when the component actually touches it.
+ Algorithmically identical to `uf_decoder.UnionFindDecoder.decode_shot`; the speedups
+ are pure bookkeeping (they touch neither the grown-counter semantics nor the peeling
+ traversal, so the decisions are unchanged):
+ * only the nodes that are a defect or a full-edge endpoint ("involved") are swept for
+ oddness each round -- untouched singletons are even by construction;
+ * only edges not yet full ("active") are grown each round -- filled edges are removed;
+ * peeling roots the first DFS at the component's lowest-index node (== the old
+ two-pass root when the component misses the boundary) and only re-roots at the
+ boundary node when the component touches it.
     """
     if ndef == 0:
         return 0, 0
@@ -313,8 +313,8 @@ def _decode_batch(det, B, Ntot, E,
 class NumbaUnionFindDecoder:
     """Numba-compiled Delfosse-Nickerson Union-Find decoder.
 
-    Same graph construction and same algorithm as
-    `innovations.cascade.uf_decoder.UnionFindDecoder`, JIT-compiled over flat arrays.
+ Same graph construction and same algorithm as
+ `innovations.cascade.uf_decoder.UnionFindDecoder`, JIT-compiled over flat arrays.
     """
 
     def __init__(self, circuit):
@@ -360,7 +360,7 @@ class NumbaUnionFindDecoder:
     # -- decode -----------------------------------------------------------------
     def decode_batch(self, detectors: np.ndarray):
         """Decode a batch. Returns (preds (S,1) uint8, diff (S,) float64) to match the
-        Python UnionFindDecoder interface."""
+ Python UnionFindDecoder interface."""
         det = np.ascontiguousarray(detectors, dtype=np.uint8)
         preds, diff = _decode_batch(
             det, self.B, self.Ntot, self.E,
@@ -381,7 +381,7 @@ class NumbaUnionFindDecoder:
 
     def decode_timed(self, detectors: np.ndarray, warmup: int = 2):
         """Per-shot wall-clock latency (microseconds) on a warm batch, same methodology
-        as src.latency.measure_compiled_latency_us / the Python UF's decode_timed."""
+ as src.latency.measure_compiled_latency_us / the Python UF's decode_timed."""
         for _ in range(warmup):
             self.decode_batch(detectors[: min(256, len(detectors))])
         t0 = time.perf_counter()

@@ -1,22 +1,22 @@
-"""A graph neural network decoder on the matching graph — the field's scaling architecture.
+"""A graph neural network decoder on the matching graph, the field's scaling architecture.
 
 Every decoder before this fed the syndrome to a grid (CNN) or a sequence (GRU). But the
-object MWPM actually works on is a GRAPH: nodes are detectors, and an edge joins the two
+object MWPM works on is a GRAPH: nodes are detectors, and an edge joins the two
 detectors a single error mechanism flips (Stim's decomposed detector error model, the exact
-graph PyMatching matches on). A GNN operates on that native structure — each detector node
+graph PyMatching matches on). A GNN operates on that native structure, each detector node
 starts with its syndrome bit, exchanges messages with its graph neighbours for a few rounds,
 and a global readout predicts the logical flip.
 
 Why this is the right tool for scale. A conv's cost grows with the whole (T·Y·X) grid; a
 GNN's message passing grows with the number of EDGES, which for these codes is sparse and
-grows ~linearly in detectors, not with the padded grid volume. And it respects the exact
-geometry — space edges AND time edges — with one shared message function, so it does not
+grows ~linearly in detectors rather than in the padded grid volume. And it respects the exact
+geometry, space edges AND time edges, with one shared message function, so it does not
 relearn locality per position (CNN) or flatten the 2D lattice (§8). This is why the strongest
 published neural decoders (Google's AlphaQubit family, Riverlane) are graph/recurrent, not
 plain convs. Here it is, small and dependency-light (hand-rolled scatter-add message passing,
 no torch_geometric).
 
-Readout is SUM-pool, not mean: the logical observable is a parity of error mechanisms, and a
+Readout is SUM-pool rather than mean: the logical observable is a parity of error mechanisms, and a
 sum preserves the parity signal a mean would wash out (the §6 lesson, on a graph).
 
 Runs on GPU (CUDA/ROCm) if available, else CPU.
@@ -30,11 +30,11 @@ from .code import detector_error_model
 
 def build_graph(circuit):
     """Edge list of the detector matching graph, from PyMatching. Returns (num_nodes,
-    edge_index [2,E] undirected, edge_weight [E], node_coords [n,ndim]). Boundary edges (one
-    real endpoint) are dropped for message passing, but each node also gets a boundary flag
-    baked into its coords via a degree feature. Coords come from Stim (normalized 0..1) so
-    nodes have a positional identity — without it, every lit detector looks the same and a
-    shallow GNN cannot tell an interior defect from a boundary one."""
+ edge_index [2,E] undirected, edge_weight [E], node_coords [n,ndim]). Boundary edges (one
+ real endpoint) are dropped for message passing, but each node also gets a boundary flag
+ baked into its coords via a degree feature. Coords come from Stim (normalized 0..1) so
+ nodes have a positional identity, without it, every lit detector looks the same and a
+ shallow GNN cannot tell an interior defect from a boundary one."""
     m = pymatching.Matching.from_detector_error_model(detector_error_model(circuit))
     n = circuit.num_detectors
     src, dst, w = [], [], []
@@ -99,7 +99,7 @@ class GNNDecoder:
         for m in self.msg_lin: ps += list(m.parameters())
         return ps
 
-    def _forward(self, x):                 # x: (B, n, Fin) — coords + boundary + syndrome bit
+    def _forward(self, x):                 # x: (B, n, Fin), coords + boundary + syndrome bit
         torch = _torch()
         h = torch.relu(self.embed(x))      # (B, n, H)
         src, dst = self.edge_index[0], self.edge_index[1]
@@ -149,7 +149,7 @@ class GNNDecoder:
 
     def flops(self) -> int:
         """Forward FLOPs (2*MACs): embed + L×(self-linear + message-linear over nodes +
-        edge aggregation) + head. Aggregation is E·H adds; linears are n·H·H each."""
+ edge aggregation) + head. Aggregation is E·H adds; linears are n·H·H each."""
         n, E, H, L = self.n, self.E, self.H, self.L
         f = 2 * n * (self.Fin * H)                           # embed (positional + bit)
         for _ in range(L):

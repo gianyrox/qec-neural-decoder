@@ -1,13 +1,13 @@
 """Leakage-free MWPM(pij) baseline, exactly as Google applies it.
 
 Google's `pij_from_even_for_odd.dem` is estimated from EVEN-index shots and meant to decode
-ODD-index shots (and vice versa) — a clean cross-fold so the reweighting never sees the shot it
-decodes. The main harness (run.py) applies a single pij DEM to all test shots for simplicity,
+ODD-index shots (and vice versa), a clean cross-fold so the reweighting never sees the shot it
+decodes. The main runner (run.py) applies a single pij DEM to all test shots for simplicity,
 which leaks mildly into the ~half of test shots whose original index matches the DEM's estimation
-fold. This script computes the honest cross-fold number: decode each shot with the pij DEM
+fold. This script computes the cross-fold number: decode each shot with the pij DEM
 estimated from the *other* parity, then score on the same held-out test split.
 
-Run:  python innovations/residual-gnn/crossfold_pij.py
+Run: python innovations/residual-gnn/crossfold_pij.py
 """
 from __future__ import annotations
 import os

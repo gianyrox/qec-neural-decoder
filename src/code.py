@@ -5,17 +5,17 @@ WHAT THE REPETITION CODE IS
 The simplest quantum error-correcting code. Encode one logical bit across `d` data
 qubits (all |0> or all |1>). Between the data qubits sit `d-1` parity-check qubits;
 each checks whether its two neighbours agree. A single bit-flip on one data qubit
-makes its two adjacent checks fire — that pattern of fired checks is the SYNDROME.
+makes its two adjacent checks fire, that pattern of fired checks is the SYNDROME.
 The decoder's job: from the syndrome, infer which qubits flipped and undo it, without
 ever measuring the data (which would destroy the logical state).
 
 We run it as a `d`-round MEMORY experiment: prepare the logical state, measure the
 parity checks `rounds` times (so measurements are themselves noisy), then read out.
-Stim compiles this into a circuit and, crucially, gives us the DETECTOR ERROR MODEL —
-the graph of which noise events flip which detectors — which is what both the MWPM
+Stim compiles this into a circuit and,, gives us the DETECTOR ERROR MODEL
+the graph of which noise events flip which detectors, which is what both the MWPM
 baseline and the neural decoder consume.
 
-This file is a thin, documented wrapper around `stim.Circuit.generated` so the rest of
+A thin, documented wrapper around `stim.Circuit.generated` so the rest of
 the project treats "the code" as a single configurable object.
 """
 from __future__ import annotations
@@ -26,16 +26,16 @@ def build_repetition_code(distance: int = 5, rounds: int | None = None,
                           p: float = 0.05, circuit_level: bool = False) -> stim.Circuit:
     """Build a distance-`distance` repetition-code memory experiment.
 
-    Parameters
-    ----------
-    distance : number of data qubits = code distance d. Corrects up to (d-1)/2 flips.
-    rounds   : number of noisy syndrome-measurement rounds (default: distance).
-    p        : a single physical error rate applied to gates, resets, and measurements
-               (one knob so the threshold sweep is clean).
-    circuit_level : if True, also add DEPOLARIZE after every Clifford (the two-qubit gate
-               noise). This is the difference between a *phenomenological* model (data +
-               measurement noise only, the default) and a *circuit-level* model (gate noise
-               too — what real hardware has, and what threshold numbers are quoted against).
+ Parameters
+ ----------
+ distance : number of data qubits = code distance d. Corrects up to (d-1)/2 flips.
+ rounds : number of noisy syndrome-measurement rounds (default: distance).
+ p : a single physical error rate applied to gates, resets, and measurements
+ (one knob so the threshold sweep is clean).
+ circuit_level : if True, also add DEPOLARIZE after every Clifford (the two-qubit gate
+ noise). This is the difference between a *phenomenological* model (data +
+ measurement noise only, the default) and a *circuit-level* model (gate noise
+ too, what real hardware has, and what threshold numbers are quoted against).
     """
     if rounds is None:
         rounds = distance
@@ -53,11 +53,11 @@ def build_repetition_code(distance: int = 5, rounds: int | None = None,
 def build_surface_code(distance: int = 3, rounds: int | None = None,
                        p: float = 0.01, circuit_level: bool = False) -> stim.Circuit:
     """Build a distance-`distance` ROTATED surface-code memory experiment (the 2D code
-    every FTQC company runs). Same one-knob noise as the repetition code, so the whole
-    pipeline — MWPM, the MLP/CNN decoders, the breadth sweep — works unchanged; only the
-    code object differs. Surface-code detectors carry (x, y, time) coordinates, so the
-    structured/CNN paths see a genuine 2D+time grid. `circuit_level=True` adds two-qubit
-    gate noise (see build_repetition_code)."""
+ every FTQC company runs). Same one-knob noise as the repetition code, so the whole
+ pipeline, MWPM, the MLP/CNN decoders, the breadth sweep, works unchanged; only the
+ code object differs. Surface-code detectors carry (x, y, time) coordinates, so the
+ structured/CNN paths see a 2D+time grid. `circuit_level=True` adds two-qubit
+ gate noise (see build_repetition_code)."""
     if rounds is None:
         rounds = distance
     return stim.Circuit.generated(
@@ -82,7 +82,7 @@ def build_code(kind: str = "repetition", **kw) -> stim.Circuit:
 
 def detector_error_model(circuit: stim.Circuit) -> stim.DetectorErrorModel:
     """The decode graph: which noise mechanisms flip which detectors + observables.
-    `decompose_errors=True` splits hyed­ges into matchable edges so MWPM can use it."""
+ `decompose_errors=True` splits hyed­ges into matchable edges so MWPM can use it."""
     return circuit.detector_error_model(decompose_errors=True)
 
 

@@ -1,9 +1,9 @@
-"""A recurrent (GRU) decoder — the temporal fast-path.
+"""A recurrent (GRU) decoder, the temporal fast-path.
 
 Why recurrent. A syndrome is not one flat vector: it is a SEQUENCE of measurement rounds.
 A physical error at round t lights detectors at t; a *measurement* error lights a detector
 at t and the same check at t+1 (a vertical edge in the matching graph). That temporal
-correlation is exactly what a recurrent net is built to model — it walks the rounds in
+correlation is exactly what a recurrent net is built to model, it walks the rounds in
 order, carrying a hidden state, and shares one set of weights across every round (so it
 learns the per-round update rule once and applies it T times, the temporal analogue of a
 CNN's spatial weight-sharing). This is why the field's strongest decoders (Google's
@@ -12,7 +12,7 @@ AlphaQubit) are recurrent over rounds rather than flat MLPs.
 Layout: the syndrome is reshaped to (batch, T rounds, S spatial checks) from Stim detector
 coordinates (grid_layout: last coord = time, rest = flattened space), a GRU consumes the T
 rounds, and a tiny head reads the final hidden state to predict the logical flip. Small
-hidden width keeps the FLOP-intrinsic latency (src/latency.py) tiny and ~flat in distance —
+hidden width keeps the FLOP-intrinsic latency (src/latency.py) tiny and ~flat in distance, 
 the fast-path stays fast while gaining the temporal prior.
 
 Runs on GPU (CUDA/ROCm) if available, else CPU.
@@ -90,7 +90,7 @@ class GRUDecoder:
 
     def flops(self) -> int:
         """Forward-pass FLOPs (2*MACs). One GRU cell = 3 gates, each S*H + H*H MACs,
-        applied over T rounds; plus the 2-layer head."""
+ applied over T rounds; plus the 2-layer head."""
         S, H, T, L = self.S, self.H, self.T, self.L
         per_cell = 3 * (S * H + H * H)          # first layer input = S
         per_cell_upper = 3 * (H * H + H * H)    # stacked layers input = H
@@ -105,10 +105,10 @@ class GRUDecoder:
 
 class ConvGRUDecoder:
     """AlphaQubit-lite: a spatial conv extracts per-round defect features (weight-shared
-    across space), then a GRU integrates those features across rounds (weight-shared across
-    time). Spatial structure AND temporal structure, each with its own weight-sharing prior
-    — the combination the pure CNN (space only) and pure GRU (time only) each lack. This is
-    the shape of the field's strong decoders, shrunk to stay inside the latency budget."""
+ across space), then a GRU integrates those features across rounds (weight-shared across
+ time). Spatial structure AND temporal structure, each with its own weight-sharing prior
+, the combination the pure CNN (space only) and pure GRU (time only) each lack. This is
+ the shape of the field's strong decoders, shrunk to stay inside the latency budget."""
 
     def __init__(self, circuit, conv_channels=16, hidden=64, seed=0):
         torch = _torch()

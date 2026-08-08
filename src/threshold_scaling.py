@@ -1,11 +1,11 @@
 """Finite-size scaling collapse for the surface-code threshold (hardening task 1).
 
 The crude estimator in `src/threshold.py` finds `p_th` by minimizing the spread of the LER
-curves across distances — the eyeball crossing, quantified. That gives no error bar and no
+curves across distances, the eyeball crossing, quantified. That gives no error bar and no
 critical exponent. This module does the standard thing instead: fit the finite-size scaling
 collapse
 
-        LER(p, d)  =  F( (p - p_th) * d^(1/nu) )
+ LER(p, d) = F( (p - p_th) * d^(1/nu) )
 
 with F a low-order polynomial (quadratic by default), extracting BOTH the threshold `p_th`
 and the correlation-length critical exponent `nu`, each with a bootstrap uncertainty. Near the
@@ -19,10 +19,10 @@ Uncertainty: parametric bootstrap. At each (d, p) we have k logical errors out o
 (pooled over seeds). We resample k* ~ Binomial(n, k/n), refit (p_th, nu, F), and take the std
 over bootstrap replicas. This propagates shot noise into the threshold and exponent.
 
-Surface code, circuit-level noise, MWPM (so the crossing reflects the code, not a decoder
+Surface code, circuit-level noise, MWPM (so the crossing reflects the code rather than a decoder
 artefact). Compare `p_th` to the literature circuit-level rotated-surface-code band 0.5-0.7%.
 
-Run:  OMP_NUM_THREADS=4 python -m src.threshold_scaling
+Run: OMP_NUM_THREADS=4 python -m src.threshold_scaling
 """
 from __future__ import annotations
 import json
@@ -173,7 +173,7 @@ def make_plot(out):
     a1.legend(fontsize=8)
     a1.grid(True, alpha=0.2)
 
-    # right: the collapse — LER vs rescaled x
+    # right: the collapse, LER vs rescaled x
     for k, d in enumerate(distances):
         ler = np.array(out["counts"][str(d)]["ler"])
         x = (ps - p_th) * (d ** inv_nu)

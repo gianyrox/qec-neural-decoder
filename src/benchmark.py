@@ -1,7 +1,7 @@
 """The headline: put every decoder on ONE accuracy-vs-latency chart, with the 1 us
-real-time line drawn. This is the honest frontier most neural-decoder papers omit.
+real-time line drawn. This is the frontier most neural-decoder papers omit.
 
-Run:  python -m src.benchmark          # d=7, p=0.05 by default
+Run: python -m src.benchmark # d=7, p=0.05 by default
 """
 from __future__ import annotations
 import json

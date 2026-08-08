@@ -1,14 +1,14 @@
 """Head-to-head of the structure-aware fast-paths against MWPM, on both codes.
 
-Compares the accuracy/latency of every learned architecture we've built —
-  MLP     : flat, no structure
-  CNN     : spatial weight-sharing (2-D conv over the grid)
-  GRU     : temporal weight-sharing (recurrent over rounds)
-  ConvGRU : both — per-round conv then recurrent core (AlphaQubit-lite)
-against the MWPM baseline, using the honest latency methodology (FLOP-intrinsic for the
+Compares the accuracy/latency of every learned architecture we've built, 
+ MLP : flat, no structure
+ CNN : spatial weight-sharing (2-D conv over the grid)
+ GRU : temporal weight-sharing (recurrent over rounds)
+ ConvGRU : both, per-round conv then recurrent core (AlphaQubit-lite)
+against the MWPM baseline, using the latency methodology (FLOP-intrinsic for the
 nets, measured compiled C++ for MWPM). Writes results/deep_bench_{kind}_d{d}.json.
 
-Run:  python -m src.deep_bench
+Run: python -m src.deep_bench
 """
 from __future__ import annotations
 import json

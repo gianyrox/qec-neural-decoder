@@ -3,11 +3,11 @@ operating point that is BOTH accurate-ish and inside the ~1 us real-time budget.
 
 The confidence-gated hybrid runs the fast CNN on every syndrome and escalates only the
 low-confidence ones to MWPM. Sweeping the confidence threshold moves along the frontier:
-escalate more -> more accurate, slower. Honest per-shot latency = CNN cost (always paid) +
+escalate more -> more accurate, slower. Per-shot latency = CNN cost (always paid) +
 escalation_rate * MWPM cost (paid only on escalated shots). MWPM is the accurate-but-slow
 corner; the CNN alone is the fast-but-inaccurate corner; the hybrid is the curve between.
 
-Run:  python -m src.hybrid_frontier
+Run: python -m src.hybrid_frontier
 """
 from __future__ import annotations
 import json

@@ -1,20 +1,20 @@
 """Multi-seed error bars on the headline numbers (hardening task 2).
 
 Several headline numbers in the paper are single-seed. This re-runs the key comparisons over >=5
-seeds and reports mean +/- std, so we can say which claims are robust to seed and which sit inside
-the noise. Small models and modest shots are fine here — the deliverable is error bars, not record
+seeds and reports mean +/- std, so we can say which claims are stable across seeds and which sit inside
+the noise. Small models and modest shots are fine here, the deliverable is error bars rather than record
 accuracy.
 
 Three blocks:
-  A. MWPM baseline LER at surface d=3/5/7 (circuit-level) — the reference every hybrid is measured
-     against. Per-seed Wilson CI plus across-seed mean +/- std.
-  B. ConvGRU-hybrid on repetition d=7 (the "0.019 @ 0.88 us inside budget" headline, PAPER 4.3).
-  C. Conv3d-hybrid on surface d=5 (the "matches MWPM under budget at d=5" headline, PAPER 4.4).
+ A. MWPM baseline LER at surface d=3/5/7 (circuit-level), the reference every hybrid is measured
+ against. Per-seed Wilson CI plus across-seed mean +/- std.
+ B. ConvGRU-hybrid on repetition d=7 (the "0.019 @ 0.88 us inside budget" headline, PAPER 4.3).
+ C. Conv3d-hybrid on surface d=5 (the "matches MWPM under budget at d=5" headline, PAPER 4.4).
 
 Latency uses the FLOP-intrinsic fast-path cost + escalation x batched MWPM cost (the paper's
 accounting; the single-shot correction is quantified separately in src/latency_singleshot).
 
-Run:  OMP_NUM_THREADS=4 python -m src.multiseed_headlines
+Run: OMP_NUM_THREADS=4 python -m src.multiseed_headlines
 """
 from __future__ import annotations
 import json

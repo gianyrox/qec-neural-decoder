@@ -6,7 +6,7 @@ Gates (task spec):
   (b) UF agrees with MWPM on a high fraction of shots (>90%).
   (c) LER improves with distance (d=3 worse than d=5) below threshold.
 
-Also prints per-shot latency r = UF/MWPM at d=5,7,9 as an early read on the crux.
+Also prints per-shot latency r = UF/MWPM at d=5,7,9 as an early signal on the crux.
 """
 from __future__ import annotations
 import os

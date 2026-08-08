@@ -1,18 +1,18 @@
-"""The threshold plot — the single most important physics number for a QEC code.
+"""The threshold plot, the single most important physics number for a QEC code.
 
 A code only helps *below* its threshold physical error rate `p_th`. Below it, adding qubits
 (larger distance d) suppresses the logical error rate exponentially; above it, more qubits
 make things *worse*. So on a plot of logical-error-rate vs `p` for several distances, the
-curves all **cross at one point** — that crossing is the threshold. Showing that crossing is
-the standard way to prove a decoder + code actually work.
+curves all **cross at one point**, that crossing is the threshold. Showing that crossing is
+the standard way to prove a decoder + code work.
 
 We sweep `p` across a range at several distances, decode with MWPM (the near-optimal
-baseline, so the crossing reflects the *code's* threshold, not a decoder artefact), and plot
+baseline, so the crossing reflects the *code's* threshold rather than a decoder artefact), and plot
 LER vs p on log-log with the crossing marked. Uses the **circuit-level** noise model
 (two-qubit gate noise included) so the number is comparable to quoted hardware thresholds.
 
-Run:  python -m src.threshold                 # surface code
-      python -m src.threshold repetition
+Run: python -m src.threshold # surface code
+ python -m src.threshold repetition
 """
 from __future__ import annotations
 import json
@@ -37,7 +37,7 @@ DEFAULT_PS = {
 
 def _estimate_crossing(curves, ps):
     """Find the p where the d-curves cross (in log-log): the p minimizing the spread of
-    LER across distances. A coarse, robust estimate — the eyeball value, quantified."""
+ LER across distances. A coarse, outlier-tolerant estimate, the eyeball value, quantified."""
     logp = np.log(ps)
     best_p, best_spread = None, np.inf
     grid = np.linspace(logp.min(), logp.max(), 400)

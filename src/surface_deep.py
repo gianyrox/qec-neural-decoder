@@ -1,13 +1,13 @@
 """Does an EXACT 2D-structure decoder (Conv3d over the real (x,y,t) lattice) close the
 surface-code gap that the flattened-space CNN/ConvGRU left open (FINDINGS §8-§10)?
 
-Compares, on the surface code, honest latency throughout:
-  MWPM     : exact baseline
-  ConvGRU  : flattened-space conv + recurrent (prior best learned)
-  Conv3d   : real (x,y,t) lattice conv (this file's point)
+Compares, on the surface code, latency throughout:
+ MWPM : exact baseline
+ ConvGRU : flattened-space conv + recurrent (prior best learned)
+ Conv3d : real (x,y,t) lattice conv (this file's point)
 and then runs the Conv3d as a confidence-gated hybrid fast-path.
 
-Run:  python -m src.surface_deep
+Run: python -m src.surface_deep
 """
 from __future__ import annotations
 import json

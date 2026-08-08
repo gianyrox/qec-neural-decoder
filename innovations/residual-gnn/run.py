@@ -1,19 +1,19 @@
 """Structure-aware learned decoder consuming the pij correlation prior vs MWPM & Google's
-decoders, on held-out REAL Google Sycamore shots. Honest, CI'd, bootstrapped.
+decoders, on held-out REAL Google Sycamore shots., CI'd, bootstrapped.
 
 For each experiment folder we hold out 50% of real shots for test, split the other 50% into
 train/val, and score on the identical held-out shots:
-  MWPM(circuit)        plain matching from the modeled DEM = Google's own pymatching baseline
-  MWPM(pij)            matching reweighted by the empirical pij DEM (a NON-learned pij consumer)
-  GNN-nopij            our GNN, circuit edges only (ablation: no correlation prior)
-  GNN-pij (direct)     our GNN, pij edge features, predicts the observable directly
-  GNN-pij (residual)   our GNN, pij edge features, corrects MWPM(pij)
+ MWPM(circuit) plain matching from the modeled DEM = Google's own pymatching baseline
+ MWPM(pij) matching reweighted by the empirical pij DEM (a NON-learned pij consumer)
+ GNN-nopij our GNN, circuit edges only (ablation: no correlation prior)
+ GNN-pij (direct) our GNN, pij edge features, predicts the observable directly
+ GNN-pij (residual) our GNN, pij edge features, corrects MWPM(pij)
 Google's pymatching / correlated_matching / tensor_network predictions are read from the
 experiment's own obs_flips_predicted_by_*.01 files and scored on the same test shots.
 
 Run:
-  . .venv-rocm/bin/activate && HSA_OVERRIDE_GFX_VERSION=11.0.0 MIOPEN_FIND_MODE=2 \
-    OMP_NUM_THREADS=4 python -m innovations.residual-gnn.run
+ . .venv-rocm/bin/activate && HSA_OVERRIDE_GFX_VERSION=11.0.0 MIOPEN_FIND_MODE=2 \
+ OMP_NUM_THREADS=4 python -m innovations.residual-gnn.run
 """
 from __future__ import annotations
 import json

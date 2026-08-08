@@ -3,7 +3,7 @@
 Produces every number `RESULTS.md` quotes:
 
   1. r = UF/MWPM per-shot latency vs code distance (d=5,7,9,11,13), the crux. Batched
-     (interleaved medians, the load-robust ratio) + single-shot (real-time-loop) numbers.
+     (interleaved medians, the load-stable ratio) + single-shot (real-time-loop) numbers.
   2. The cost-optimal cascade frontier on MEASURED wall-clock at d=7 and d=9:
        * 2-tier  = fast MLP -> MWPM
        * 3-tier  = fast MLP -> surface-UF -> MWPM
@@ -65,7 +65,7 @@ def measure_batched_median(fn, X, reps=5, warmup=2):
 
 def interleaved_r(uf, mwpm, X, rounds=6):
     """Median UF and MWPM per-shot cost measured back-to-back each round, so the ratio is
-    robust to machine-load drift. Returns (uf_us, mwpm_us)."""
+    stable under machine-load drift. Returns (uf_us, mwpm_us)."""
     us, ms = [], []
     for _ in range(rounds):
         ms.append(measure_batched_median(mwpm.decode_batch, X, reps=3, warmup=1))

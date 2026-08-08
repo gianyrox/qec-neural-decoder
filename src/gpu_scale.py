@@ -1,14 +1,14 @@
-"""GPU scaling run — does more model + more data (now that we have a real GPU) close the
+"""GPU scaling run, does more model + more data (with a real GPU) close the
 surface-code d=7 frontier, and can we reach d=9 at all?
 
 On CPU the fast-path had to stay tiny (Conv3d channels (2,4)), which was too weak at d=7
-(FINDINGS §11) — and a proper GNN was untrainable. With the RX 7600 (ROCm) we can train
+(FINDINGS §11), and a proper GNN was untrainable. With the RX 7600 (ROCm) we can train
 larger nets on more shots for more epochs. This runs the two structure-aware decoders at
 full size on the surface code with circuit-level noise, standalone + confidence-gated
 hybrid, at d=7 and d=9.
 
 Run (needs the ROCm venv + gfx override):
-  HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.gpu_scale
+ HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.gpu_scale
 """
 from __future__ import annotations
 import json

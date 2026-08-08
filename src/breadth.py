@@ -1,23 +1,23 @@
 """Breadth sweep: throw many DIFFERENT model families at the same decoding problem,
 on identical train/test shots, and rank by accuracy AND speed. The point is to see which
-inductive biases actually fit QEC decoding before we deepen or combine the winners.
+inductive biases fit QEC decoding before we deepen or combine the winners.
 
 Families compared (deliberately diverse):
-  baselines   : most-frequent (trivial), lookup table (memorization),
-                MWPM (algorithmic, uses the noise model)
-  linear      : logistic regression
-  probabilistic: Bernoulli naive Bayes
-  instance    : k-nearest-neighbours
-  trees       : random forest, histogram gradient boosting
-  neural      : small MLP
-  combined    : soft-vote ensemble of the learned models,
-                confidence-gated hybrid (best neural fast-path + MWPM escalation)
+ baselines : most-frequent (trivial), lookup table (memorization),
+ MWPM (algorithmic, uses the noise model)
+ linear : logistic regression
+ probabilistic: Bernoulli naive Bayes
+ instance : k-nearest-neighbours
+ trees : random forest, histogram gradient boosting
+ neural : small MLP
+ combined : soft-vote ensemble of the learned models,
+ confidence-gated hybrid (best neural fast-path + MWPM escalation)
 
-Latency here is wall-clock per shot (framework-bound) — fine for relative "fast vs slow",
-but the winners' real latency is re-measured properly (FLOP-based for neural, compiled for
+Latency here is wall-clock per shot (framework-bound), fine for relative "fast vs slow",
+but the winners' real latency is re-measured (FLOP-based for neural, compiled for
 MWPM) in the deeper pass. Kept small/fast so the whole panel runs in a minute or two.
 
-Run:  python -m src.breadth              # d=3 and d=5
+Run: python -m src.breadth # d=3 and d=5
 """
 from __future__ import annotations
 import json

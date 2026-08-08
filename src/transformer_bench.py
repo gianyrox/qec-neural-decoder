@@ -3,10 +3,10 @@
 Compares MWPM, Conv3d, and the syndrome Transformer on the surface code with circuit-level
 noise, reporting each LER with a 95% Wilson CI and a paired-bootstrap significance test for
 Transformer-vs-Conv3d (do the CIs separate, and does the transformer win on resampled shots?).
-Honest FLOP latency throughout — the transformer is the accurate-but-slow corner, so this is
+FLOP latency throughout, the transformer is the accurate-but-slow corner, so this is
 an ACCURACY question, decoupled from the 1 us budget.
 
-Run:  HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.transformer_bench
+Run: HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.transformer_bench
 """
 from __future__ import annotations
 import json

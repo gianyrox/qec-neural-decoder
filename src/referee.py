@@ -1,24 +1,24 @@
-"""Escalation referees — deeper than the MVP: structure-aware, on the honest latency frontier.
+"""Escalation referees, deeper than the MVP: structure-aware, on the latency frontier.
 
 The MVP (`innovations/referee/`) showed a flat logistic referee (a net trained to predict "will
 the fast decoder err") escalates better than the fast decoder's own confidence, on an *escalation
-budget* axis. This module takes it to the axis that matters for the paper — honest LATENCY — and
+budget* axis. This module takes it to the axis that matters for the paper, LATENCY, and
 asks the harder questions the MVP left open:
 
-  1. Does a STRUCTURE-AWARE referee (a Conv3d over the (x,y,t) lattice) beat the flat logistic
-     one at finding the fast decoder's errors?
-  2. On the honest latency frontier — where the referee's OWN compute is now paid on every shot
-     (fast cost + referee cost + escalation x MWPM cost) — does a smarter-but-heavier referee
-     still win, or does its cost eat the gain?
-  3. Does it hold with a STRONG fast decoder (Conv3d), not the weak MLP the MVP used?
+ 1. Does a STRUCTURE-AWARE referee (a Conv3d over the (x,y,t) lattice) beat the flat logistic
+ one at finding the fast decoder's errors?
+ 2. On the latency frontier, where the referee's OWN compute is now paid on every shot
+ (fast cost + referee cost + escalation x MWPM cost), does a smarter-but-heavier referee
+ still win, or does its cost eat the gain?
+ 3. Does it hold with a STRONG fast decoder (Conv3d) rather than the weak MLP the MVP used?
 
 Three gating policies, identical fast decoder and shots:
-  - confidence : |p_fast - 0.5|                 (referee cost 0 — reuses the fast decoder)
-  - flat       : logistic on [syndrome | p_fast] (referee cost ~ tiny)
-  - struct     : a Conv3d predicting P(fast errs) (referee cost = a second small conv)
+ - confidence : |p_fast - 0.5| (referee cost 0, reuses the fast decoder)
+ - flat : logistic on [syndrome | p_fast] (referee cost ~ tiny)
+ - struct : a Conv3d predicting P(fast errs) (referee cost = a second small conv)
 
 A Conv3d referee is just `Conv3dDecoder` trained on the binary label "fast decoder erred" instead
-of the observable — so it reuses the exact architecture and its honest FLOP count.
+of the observable, so it reuses the exact architecture and its FLOP count.
 """
 from __future__ import annotations
 import numpy as np
@@ -66,13 +66,13 @@ class FlatReferee:
         return self.clf.predict_proba(self._feat(det, p_fast))[:, 1]
 
     def latency_us(self):
-        # one dot product over the features (2*MACs); negligible but counted honestly
+        # one dot product over the features (2*MACs); negligible but counted
         return flops_to_latency_us(2 * self._nfeat)
 
 
 class StructReferee:
     """A Conv3d over the (x,y,t) lattice predicting P(fast decoder erred). Reuses Conv3dDecoder:
-    train it on the binary 'erred' label instead of the observable."""
+ train it on the binary 'erred' label instead of the observable."""
     name = "struct"
 
     def __init__(self, circuit, channels=(4, 8), head=32, seed=0):

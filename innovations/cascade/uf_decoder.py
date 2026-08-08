@@ -6,7 +6,7 @@ WHY A MIDDLE TIER
 The standard fast-net -> MWPM hybrid escalates every syndrome the neural net is unsure
 about straight to full minimum-weight perfect matching (Blossom). But many of those
 "medium-hard" syndromes don't need the global optimality of Blossom -- a near-linear,
-locally-greedy matcher pairs the defects correctly. Only the genuinely hard, ambiguous
+locally-greedy matcher pairs the defects. Only the hard, ambiguous
 syndromes need MWPM. This module is that near-linear middle tier.
 
 WHAT IT DOES
@@ -21,12 +21,12 @@ crossings in that pairing.
 MWPM finds the globally minimum-weight such pairing (Blossom, super-linear). We instead
 do GREEDY nearest-defect pairing: precompute all-pairs shortest paths on the fixed graph
 once, then per shot sort the candidate pairings by weight and accept them greedily. This
-is O(k^2 log k) in the number of defects k (and a genuine Union-Find / peeling decoder
+is O(k^2 log k) in the number of defects k (and a Union-Find / peeling decoder
 would be O(k alpha(k)) near-linear) -- algorithmically cheaper than Blossom, at the cost
 of occasionally disagreeing with the optimal matching on ambiguous syndromes. That
 disagreement is exactly the escalation signal for the third tier.
 
-This is an APPROXIMATE middle tier: greedy matching, not optimal matching. Its standalone
+This is an APPROXIMATE middle tier: greedy matching rather than optimal matching. Its standalone
 LER is validated against MWPM in cascade_mvp.py.
 """
 from __future__ import annotations
@@ -86,13 +86,13 @@ class GreedyMatchingDecoder:
 
     def decode_shot(self, defects: np.ndarray):
         """Decode one syndrome. `defects` = indices of lit detectors.
-        Returns (obs_pred, difficulty) where difficulty = total matched weight."""
+ Returns (obs_pred, difficulty) where difficulty = total matched weight."""
         k = len(defects)
         if k == 0:
             return 0, 0.0
         B = self.B
         # candidate edges: every defect-defect pair + every defect-boundary link
-        cand = []                                  # (weight, i, j)  j == -1 means boundary
+        cand = []                                  # (weight, i, j) j == -1 means boundary
         for a in range(k):
             i = int(defects[a])
             cand.append((self.dist[i, B], a, -1))
@@ -147,16 +147,16 @@ class GreedyMatchingDecoder:
 class UnionFindDecoder:
     """Delfosse-Nickerson Union-Find decoder on the repetition-code matching graph.
 
-    Near-linear O(k alpha(k)) in the number of defects k. Grows a cluster around each
-    unpaired defect until every cluster has even parity (or touches the boundary), then
-    peels the resulting erasure to a correction and reads the logical observable off it.
-    Its accuracy sits close to MWPM (much closer than naive greedy pairing) because it
-    respects cluster growth, so it is the honest "cheap-but-nearly-exact" middle tier.
+ Near-linear O(k alpha(k)) in the number of defects k. Grows a cluster around each
+ unpaired defect until every cluster has even parity (or touches the boundary), then
+ peels the resulting erasure to a correction and reads the logical observable off it.
+ Its accuracy sits close to MWPM (much closer than naive greedy pairing) because it
+ respects cluster growth, so it is the "cheap-but-nearly-exact" middle tier.
 
-    Difficulty signal for escalation: the size of the final erasure (number of grown
-    edges). Small erasures are the easy, unambiguous syndromes UF gets right; large
-    erasures are where UF is most likely to diverge from optimal matching, so they are
-    the shots worth escalating to MWPM.
+ Difficulty signal for escalation: the size of the final erasure (number of grown
+ edges). Small erasures are the easy, unambiguous syndromes UF gets right; large
+ erasures are where UF is most likely to diverge from optimal matching, so they are
+ the shots worth escalating to MWPM.
     """
 
     def __init__(self, circuit):
@@ -177,11 +177,11 @@ class UnionFindDecoder:
 
     def decode_shot(self, defects: np.ndarray):
         """Decode one syndrome. Returns (obs_pred, difficulty) where difficulty is the
-        number of edges in the final erasure (0 for a trivial syndrome)."""
+ number of edges in the final erasure (0 for a trivial syndrome)."""
         if len(defects) == 0:
             return 0, 0
         B = self.B
-        # ---- union-find state over the nodes actually involved ----
+        # ---- union-find state over the nodes involved ----
         parent: dict[int, int] = {}
         parity: dict[int, int] = {}
         touches_b: dict[int, bool] = {}

@@ -359,7 +359,7 @@ def write_results_md(r):
     A("## How to go deeper")
     A("")
     A("- **Escalate on the fixable tail:** confirm that gating on low `net_confidence` "
-      "(or a threshold on syndrome weight / spatial spread) actually captures the "
+      "(or a threshold on syndrome weight / spatial spread) captures the "
       "MWPM-right errors, and measure the realized hybrid LER + escalation fraction.")
     A("- **2-D locality:** these features flatten (x,y); a Conv3d over the true "
       "(x,y,time) lattice may separate WRONG/RIGHT better and shrink the fixable gap.")

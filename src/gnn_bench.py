@@ -1,4 +1,4 @@
-"""Does the matching-graph GNN close the surface-code gap — especially at d=7, where MWPM
+"""Does the matching-graph GNN close the surface-code gap, at d=7, where MWPM
 is over budget and the Conv3d fast-path was too weak (FINDINGS §11)?
 
 The GNN's structural bet: its message passing scales with EDGES (sparse, ~linear in
@@ -6,7 +6,7 @@ detectors), and it respects the exact code geometry, so it should hold accuracy 
 grows better than a grid conv. We test it standalone and as a confidence-gated hybrid
 fast-path, on the surface code with circuit-level noise, vs the MWPM baseline.
 
-Run:  python -m src.gnn_bench            # d=5 and d=7
+Run: python -m src.gnn_bench # d=5 and d=7
 """
 from __future__ import annotations
 import json

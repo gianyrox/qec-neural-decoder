@@ -2,18 +2,18 @@
 
 `src/latency.py::measure_compiled_latency_us` times MWPM as the per-shot cost of one big
 `decode_batch` call. That amortises call overhead and lets PyMatching pipeline thousands of
-syndromes — great throughput, but NOT how a real-time decoder runs. In the QEC control loop a
+syndromes, great throughput, but NOT how a real-time decoder runs. In the QEC control loop a
 decoder receives ONE syndrome per round and must return a correction before the next round; there
-is no batch to amortise over. So the honest real-time number is the SINGLE-SHOT latency: decode
+is no batch to amortise over. So the real-time number is the SINGLE-SHOT latency: decode
 one syndrome, warmed up, averaged over many reps.
 
 This module measures both at surface and repetition d=3/5/7 and reports the single-shot / batched
 ratio. If single-shot is materially slower, then the hybrid's "escalate X% to MWPM" latency in the
 paper (which multiplies the escalation fraction by the *batched* per-shot MWPM cost) is understated
 by that ratio on the escalation term. We recompute the headline hybrid operating points with the
-single-shot MWPM cost and report the corrected honest latency.
+single-shot MWPM cost and report the corrected latency.
 
-Run:  OMP_NUM_THREADS=4 python -m src.latency_singleshot
+Run: OMP_NUM_THREADS=4 python -m src.latency_singleshot
 """
 from __future__ import annotations
 import json
@@ -40,8 +40,8 @@ def batched_latency_us(dec, X):
 
 def singleshot_latency_us(dec, X, reps=4000, warmup=500):
     """Latency of decoding ONE syndrome at a time, warmed up, over many distinct reps.
-    Uses PyMatching's single-syndrome `decode` (the real-time call), cycling through X so we
-    never decode the same syndrome twice in a row (defeats any trivial caching)."""
+ Uses PyMatching's single-syndrome `decode` (the real-time call), cycling through X so we
+ never decode the same syndrome twice in a row (defeats any trivial caching)."""
     n = len(X)
     m = dec.matching
     for i in range(warmup):

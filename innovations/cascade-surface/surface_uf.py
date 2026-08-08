@@ -6,53 +6,53 @@ WHY THE REPETITION UF DOES NOT WORK HERE
 *every* boundary edge onto a single virtual node `B = n`. That is fine for the 1D
 repetition graph (one boundary), but it is WRONG on the 2D surface-code matching graph:
 
-  * The rotated surface code has TWO spatially-separated logical boundaries. Collapsing
-    both onto one node `B` lets a cluster touching the top boundary and a cluster touching
-    the bottom boundary become the SAME erasure component (they meet at `B`). During
-    peeling, the spanning tree through `B` can then route a defect from one boundary to the
-    opposite boundary — a homologically NON-TRIVIAL path that flips the logical observable
-    for no physical reason. MWPM would never do this. The result is a decoder whose LER is
-    far worse than MWPM (or ~random), which is exactly the failure the task warns about.
+ * The rotated surface code has TWO spatially-separated logical boundaries. Collapsing
+ both onto one node `B` lets a cluster touching the top boundary and a cluster touching
+ the bottom boundary become the SAME erasure component (they meet at `B`). During
+ peeling, the spanning tree through `B` can then route a defect from one boundary to the
+ opposite boundary, a homologically NON-TRIVIAL path that flips the logical observable
+ for no physical reason. MWPM would never do this. The result is a decoder whose LER is
+ far worse than MWPM (or ~random), which is exactly the failure the task warns about.
 
-THE FIX (Delfosse–Nickerson with proper boundaries)
+THE FIX (Delfosse, Nickerson with proper boundaries)
 ---------------------------------------------------
 Give every boundary edge its OWN private virtual boundary node. Node layout:
 
-    real detectors : 0 .. n-1
-    virtual nodes  : n .. n+nb-1   (one per boundary edge, degree 1, `touches_b = True`)
+ real detectors : 0 .. n-1
+ virtual nodes : n .. n+nb-1 (one per boundary edge, degree 1, `touches_b = True`)
 
 Consequences, all of which make peeling correct on the 2D lattice:
 
-  * A virtual node is degree-1, so it can never fuse two real clusters. Two clusters that
-    each reach the boundary stay SEPARATE erasure components — no spurious cross-boundary
-    path can be built.
-  * Cluster growth is unchanged in spirit: a cluster becomes neutral ("even") the moment it
-    contains a boundary/virtual node (`touches_b`), so it stops growing once it reaches the
-    boundary — correct for a code with open boundaries.
-  * Peeling roots each boundary-touching component at one of its virtual nodes, so leftover
-    defect parity flows OUT across that boundary edge (absorbing the observable parity of
-    exactly that edge). Components that miss the boundary must have even parity and root at
-    their lowest-index node, exactly like the interior repetition case.
+ * A virtual node is degree-1, so it can never fuse two real clusters. Two clusters that
+ each reach the boundary stay SEPARATE erasure components, no spurious cross-boundary
+ path can be built.
+ * Cluster growth is unchanged in spirit: a cluster becomes neutral ("even") the moment it
+ contains a boundary/virtual node (`touches_b`), so it stops growing once it reaches the
+ boundary, correct for a code with open boundaries.
+ * Peeling roots each boundary-touching component at one of its virtual nodes, so leftover
+ defect parity flows OUT across that boundary edge (absorbing the observable parity of
+ exactly that edge). Components that miss the boundary must have even parity and root at
+ their lowest-index node, exactly like the interior repetition case.
 
-Two more changes vs. the repetition kernel, both about being an honest near-linear decoder
-whose latency can actually undercut MWPM as the graph grows:
+Two more changes vs. The repetition kernel, both about being an near-linear decoder
+whose latency can undercut MWPM as the graph grows:
 
-  * FRONTIER GROWTH. Grow only the edges incident to nodes that sit in an ODD cluster
-    (this is the Python reference `uf_decoder.UnionFindDecoder` behaviour), instead of
-    sweeping all active edges every round. On a big sparse surface-code graph most edges are
-    nowhere near a cluster; touching only the odd-cluster frontier keeps growth near-linear
-    in the number of defects rather than in the number of edges.
-  * DIRTY RESET. Per-shot state is cleared by walking only the nodes/edges this shot
-    actually touched (tracked in `inv` / `touched_edges`), not the whole O(Ntot+E) arrays.
-    The fixed per-shot cost is then ~O(defects) instead of ~O(edges), which is what lets the
-    ratio r = UF/MWPM fall below 1 on the larger distances.
+ * FRONTIER GROWTH. Grow only the edges incident to nodes that sit in an ODD cluster
+ (this is the Python reference `uf_decoder.UnionFindDecoder` behaviour), instead of
+ sweeping all active edges every round. On a big sparse surface-code graph most edges are
+ nowhere near a cluster; touching only the odd-cluster frontier keeps growth near-linear
+ in the number of defects rather than in the number of edges.
+ * DIRTY RESET. Per-shot state is cleared by walking only the nodes/edges this shot
+ touched (tracked in `inv` / `touched_edges`) rather than the whole O(Ntot+E) arrays.
+ The fixed per-shot cost is then ~O(defects) instead of ~O(edges), which is what lets the
+ ratio r = UF/MWPM fall below 1 on the larger distances.
 
 The algorithm is otherwise the standard DN Union-Find: synchronous cluster growth with
 integer half-edge counters (an edge fills after it has been grown from both sides, i.e.
 counter >= 2) until no odd cluster remains, then peeling of the erasure forest.
 
-Uniform (unweighted) growth is used — the classic DN choice. It makes UF an APPROXIMATE
-decoder (~1.5–2x the LER of exact MWPM), which is the accepted regime for a fast middle
+Uniform (unweighted) growth is used, the classic DN choice. It makes UF an APPROXIMATE
+decoder (~1.5-2x the LER of exact MWPM), which is the accepted regime for a fast middle
 tier.
 """
 from __future__ import annotations
@@ -66,7 +66,7 @@ from src.code import detector_error_model
 
 # =====================================================================================
 # JIT kernels. All state lives in preallocated flat arrays; a shot dirties a few entries
-# and cleans exactly those up, so nothing is O(Ntot+E) per shot except the very first
+# and cleans exactly those up, so nothing is O(Ntot+E) per shot except the first
 # allocation.
 # =====================================================================================
 
@@ -82,11 +82,11 @@ def _find(parent, x):
 def _peel_from(root, full, edge_par, adj_ptr, adj_nbr, adj_eid,
                visited, stack, order, par_node, par_edge_par, db):
     """Peel one erasure component rooted at `root` in a single DFS. Builds a spanning tree
-    over full edges, then peels leaves inward (reverse discovery order), XOR-ing an edge's
-    observable parity into the running total whenever its child still carries an odd defect
-    bit and pushing that bit up to the parent. Returns this component's observable flip.
-    The root absorbs any leftover parity (a boundary/virtual root => absorbed at the
-    boundary; an interior root => the component is even so nothing is left)."""
+ over full edges, then peels leaves inward (reverse discovery order), XOR-ing an edge's
+ observable parity into the running total whenever its child still carries an odd defect
+ bit and pushing that bit up to the parent. Returns this component's observable flip.
+ The root absorbs any leftover parity (a boundary/virtual root => absorbed at the
+ boundary; an interior root => the component is even so nothing is left)."""
     sp = 0
     stack[sp] = root
     sp += 1
@@ -135,16 +135,16 @@ def _decode_one(defects, ndef, n_real, Ntot, E,
                 inv, is_inv, touched_e, do_grow, do_peel):
     """Decode a single syndrome given its lit-detector indices. Returns (obs, n_full).
 
-    On entry ALL persistent arrays are in their clean default state:
-      parent[i]=i, parity[i]=0, touches_b[i]=(i>=n_real),
-      is_inv[i]=False, in_er[i]=False, visited[i]=False, db[i]=0, grown[e]=0, full[e]=False.
-    On exit they are restored to that state (dirty-reset), so the caller can reuse them.
+ On entry ALL persistent arrays are in their clean default state:
+ parent[i]=i, parity[i]=0, touches_b[i]=(i>=n_real),
+ is_inv[i]=False, in_er[i]=False, visited[i]=False, db[i]=0, grown[e]=0, full[e]=False.
+ On exit they are restored to that state (dirty-reset), so the caller can reuse them.
 
-    Growth walks a compacting FRONTIER node-list: a node stays on `front` only while it has an
-    unresolved incident edge (`nlive>0`), and only nodes whose cluster is currently ODD grow.
-    Dead/interior nodes drop off for good, so per-round work tracks the shrinking growth
-    frontier, not the whole cluster -- the near-linear behaviour that lets the per-shot cost
-    track defect count rather than edge count.
+ Growth walks a compacting FRONTIER node-list: a node stays on `front` only while it has an
+ unresolved incident edge (`nlive>0`), and only nodes whose cluster is currently ODD grow.
+ Dead/interior nodes drop off for good, so per-round work tracks the shrinking growth
+ frontier rather than the whole cluster -- the near-linear behaviour that lets the per-shot cost
+ track defect count rather than edge count.
     """
     if ndef == 0:
         return 0, 0
@@ -167,7 +167,7 @@ def _decode_one(defects, ndef, n_real, Ntot, E,
     # `front` holds every node that still has an unresolved incident edge (`nlive>0`). Each
     # round we compact it (dropping nodes that have gone dead), and grow the live edges of
     # the nodes whose cluster is currently ODD. Dead/interior nodes leave the list for good,
-    # so the per-round work tracks the shrinking growth frontier, not the whole cluster.
+    # so the per-round work tracks the shrinking growth frontier rather than the whole cluster.
     nte = 0                            # number of touched edges (grown at least once)
     max_rounds = 2 * E + 8             # hard safety net; growth terminates well before this
     for _round in range(max_rounds):
@@ -338,11 +338,11 @@ def _decode_batch(det, n_real, Ntot, E,
 # =====================================================================================
 
 class SurfaceUnionFindDecoder:
-    """Numba-compiled Delfosse–Nickerson Union-Find for the rotated surface code.
+    """Numba-compiled Delfosse, Nickerson Union-Find for the rotated surface code.
 
-    Same public API as the repetition `NumbaUnionFindDecoder`
-    (`decode_batch`, `decode_shot`, `decode_timed`, `warmup`), but with a boundary model
-    and peeling gauge that are correct on the 2D matching graph.
+ Same public API as the repetition `NumbaUnionFindDecoder`
+ (`decode_batch`, `decode_shot`, `decode_timed`, `warmup`), but with a boundary model
+ and peeling gauge that are correct on the 2D matching graph.
     """
 
     def __init__(self, circuit):
@@ -399,9 +399,9 @@ class SurfaceUnionFindDecoder:
 
     def decode_batch(self, detectors: np.ndarray, do_grow: bool = True,
                      do_peel: bool = True):
-        """Decode a batch. Returns (preds (S,1) uint8, diff (S,) float64) — same shape
-        contract as the repetition decoders. `do_grow`/`do_peel` are for latency profiling
-        only (they isolate the fixed reset/seed cost from growth and peeling)."""
+        """Decode a batch. Returns (preds (S,1) uint8, diff (S,) float64), same shape
+ contract as the repetition decoders. `do_grow`/`do_peel` are for latency profiling
+ only (they isolate the fixed reset/seed cost from growth and peeling)."""
         det = np.ascontiguousarray(detectors, dtype=np.uint8)
         preds, diff = _decode_batch(
             det, self.n_real, self.Ntot, self.E,
@@ -422,7 +422,7 @@ class SurfaceUnionFindDecoder:
 
     def decode_timed(self, detectors: np.ndarray, warmup: int = 2):
         """Per-shot wall-clock latency (microseconds) on a warm batch, same methodology
-        as src.latency.measure_compiled_latency_us."""
+ as src.latency.measure_compiled_latency_us."""
         for _ in range(warmup):
             self.decode_batch(detectors[: min(256, len(detectors))])
         t0 = time.perf_counter()

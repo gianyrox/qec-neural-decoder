@@ -8,11 +8,11 @@ minimum-weight perfect matching (Blossom). The claim tested here is that a THREE
 cascade with a cheap-but-nearly-exact MIDDLE tier is on a better accuracy-vs-latency
 frontier:
 
-    fast net  --(unsure, conf < t1)-->  Union-Find  --(hard, erasure >= t2)-->  MWPM
+ fast net --(unsure, conf < t1)--> Union-Find --(hard, erasure >= t2)--> MWPM
 
 Union-Find is near-linear (O(k alpha(k)) in the number of defects k) and much cheaper
 than Blossom, yet its accuracy is close to MWPM. If most of the "medium-hard" syndromes
-the net escalates can be finished correctly by UF, only the genuinely ambiguous handful
+the net escalates can be finished by UF, only the ambiguous handful
 reach MWPM -- lowering latency at the same logical error rate.
 
 WHAT THIS SCRIPT DOES
@@ -20,23 +20,23 @@ WHAT THIS SCRIPT DOES
 1. Samples train/test shots, trains the fast MLP (src.neural.NeuralDecoder).
 2. Validates the UF middle tier standalone: LER + Wilson CI + speed vs MWPM.
 3. Sweeps (t1, t2) for the 3-tier cascade and t1 for the 2-tier hybrid, computing for
-   each: overall LER (Wilson CI) and honest per-shot latency
-        latency = net_cost + p_mid * mid_cost + p_mwpm * mwpm_cost.
+ each: overall LER (Wilson CI) and per-shot latency
+ latency = net_cost + p_mid * mid_cost + p_mwpm * mwpm_cost.
 4. Extracts the Pareto frontier of each and plots them to frontier.png.
 
-COST MODEL (honest, following src/latency.py philosophy)
+COST MODEL (, following src/latency.py philosophy)
 --------------------------------------------------------
-- net_cost:  intrinsic MLP forward-pass FLOPs -> latency at 1 TFLOP/s (exact, framework-
-             independent -- what an FPGA/ASIC neural decoder is bounded by).
+- net_cost: intrinsic MLP forward-pass FLOPs -> latency at 1 TFLOP/s (exact, framework-
+ independent -- what an FPGA/ASIC neural decoder is bounded by).
 - mwpm_cost: MEASURED compiled PyMatching (C++) per-shot time on a warm batch.
-- mid_cost:  the UF middle tier. Our UF is pure Python, so its MEASURED wall-clock is far
-             above compiled MWPM -- an implementation artifact, not an algorithmic one
-             (compiled UF decoders are faster than Blossom in the literature). We
-             therefore report the frontier BOTH ways:
-               (a) measured  -> mid_cost = measured Python UF time (honest, pessimistic);
-               (b) compiled  -> mid_cost = r * mwpm_cost for a swept ratio r < 1, the
-                   algorithmically-fair regime a compiled UF would live in.
-             The break-even r (where 3-tier starts beating 2-tier) is the headline result.
+- mid_cost: the UF middle tier. Our UF is pure Python, so its MEASURED wall-clock is far
+ above compiled MWPM -- an implementation artifact rather than an algorithmic one
+ (compiled UF decoders are faster than Blossom in the literature). We
+ therefore report the frontier BOTH ways:
+ (a) measured -> mid_cost = measured Python UF time (, pessimistic);
+ (b) compiled -> mid_cost = r * mwpm_cost for a swept ratio r < 1, the
+ algorithmically-fair regime a compiled UF would live in.
+ The break-even r (where 3-tier starts beating 2-tier) is the headline result.
 """
 from __future__ import annotations
 import json
@@ -64,7 +64,7 @@ def ler_ci_from_wrong(wrong: np.ndarray):
 
 def pareto_front(points):
     """points: list of dicts with 'latency' and 'ler'. Return the lower-left Pareto set
-    (minimise both), sorted by latency."""
+ (minimise both), sorted by latency."""
     pts = sorted(points, key=lambda d: (d["latency"], d["ler"]))
     front = []
     best_ler = float("inf")
@@ -77,7 +77,7 @@ def pareto_front(points):
 
 def compute(force=False):
     """Expensive phase: sample, train net, decode all tiers, measure costs. Cached to
-    an npz so the sweep/plot phase can iterate cheaply."""
+ an npz so the sweep/plot phase can iterate cheaply."""
     if os.path.exists(CACHE) and not force:
         print("loading compute cache", CACHE)
         z = np.load(CACHE, allow_pickle=True)
@@ -92,7 +92,7 @@ def compute(force=False):
     det_te, obs_te = sample(circ, 20_000, seed=2)
 
     print("training fast MLP ...", flush=True)
-    # leaner net + capped iterations: a fast decoder for the confidence gate, not a
+    # leaner net + capped iterations: a fast decoder for the confidence gate rather than a
     # state-of-the-art one. Accuracy of the net is not the object under study.
     net = NeuralDecoder(hidden=(128, 64), seed=rng_seed, max_iter=60)
     net.fit(det_tr, obs_tr)
@@ -215,10 +215,10 @@ def main():
         results["costs"][name] = round(mid_cost, 4)
 
     # ---- dominance vs the 2-tier frontier as a function of the UF/MWPM cost ratio r.
-    #      For each 2-tier Pareto point, the 3-tier "dominates" it if some 3-tier point
-    #      reaches <= its LER at strictly lower latency. We report the fraction of the
-    #      2-tier frontier dominated, and the LARGEST r at which 3-tier still dominates
-    #      at least half of it (above that r the cheap middle tier stops paying off). ----
+    # For each 2-tier Pareto point, the 3-tier "dominates" it if some 3-tier point
+    # reaches <= its LER at strictly lower latency. We report the fraction of the
+    # 2-tier frontier dominated, and the LARGEST r at which 3-tier still dominates
+    # at least half of it (above that r the cheap middle tier stops paying off). ----
     def dominated_fraction(mid_cost):
         _, three = build_points(mid_cost)
         tf = pareto_front(three)

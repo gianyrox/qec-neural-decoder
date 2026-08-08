@@ -1,21 +1,21 @@
-"""A syndrome transformer — the AlphaQubit-style architecture, attacking d=7 on accuracy.
+"""A syndrome transformer, the AlphaQubit-style architecture, attacking d=7 on accuracy.
 
 The GPU experiment (FINDINGS §15) showed that scaling a Conv3d up does not close d=7: the
 gap is architectural. The field's answer (Google DeepMind's AlphaQubit) is a recurrent
-transformer over the syndrome — self-attention lets every detector talk to every other
+transformer over the syndrome, self-attention lets every detector talk to every other
 detector directly, so a defect and its far-away partner (a long error chain, the thing that
 flips the logical) are one attention hop apart, instead of many message-passing/conv steps.
 
 This is a compact, dependency-light version of that idea. Each detector becomes a TOKEN
 carrying (a) its syndrome bit and (b) a learned positional embedding of its real (x, y, t)
-coordinate — so the transformer knows the space-time geometry. A stack of standard
+coordinate, so the transformer knows the space-time geometry. A stack of standard
 transformer-encoder layers (multi-head self-attention + FFN) mixes the tokens globally, and
 a mean-pool + head reads off the logical flip.
 
-Honest scope. Attention is O(tokens^2), so this decoder is FIRMLY in the accurate-but-slow
-corner (AlphaQubit itself is >10 us/round — too slow for the 1 us budget). It is NOT a
+Scope. Attention is O(tokens^2), so this decoder is FIRMLY in the accurate-but-slow
+corner (AlphaQubit itself is >10 us/round, too slow for the 1 us budget). It is NOT a
 real-time fast-path. Its job here is to answer the ACCURACY question the Conv3d could not:
-does a genuinely more expressive architecture decode d=7 better? Latency is reported honestly
+does a more expressive architecture decode d=7 better? Latency is reported
 (FLOP-based) so the trade-off is explicit.
 
 Runs on GPU (ROCm/CUDA) if available.
@@ -114,7 +114,7 @@ class TransformerDecoder:
 
     def flops(self) -> int:
         """Forward FLOPs (2*MACs). Per encoder layer: QKV + out projections (4·n·d²),
-        attention scores + weighted values (2·n²·d), FFN (2·n·d·ff). Plus embeddings + head."""
+ attention scores + weighted values (2·n²·d), FFN (2·n·d·ff). Plus embeddings + head."""
         n, d, L, ff = self.n, self.d_model, self.layers, self.ff
         per_layer = 2 * (4 * n * d * d) + 2 * (2 * n * n * d) + 2 * (2 * n * d * ff)
         f = 2 * (n * 1 * d) + 2 * (n * self.ndim * d)   # bit + pos embeddings

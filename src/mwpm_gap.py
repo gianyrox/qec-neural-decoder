@@ -2,7 +2,7 @@
 
 The referee claim is that a *learned* failure-predictor gates escalation better than signals a
 referee could get for free. Dentelski et al. (arXiv:2606.08758) set the bar: a learned confidence
-signal must beat not just the fast decoder's own softmax but also the **MWPM complementary gap** —
+signal must beat both the fast decoder's own softmax and the **MWPM complementary gap**, 
 the analytic difference in matching weight between the two logical classes. A small gap means the
 two corrections are nearly equally likely, i.e. the syndrome is hard; a large gap means MWPM is
 confident. That gap is the classical, decoder-intrinsic difficulty score.
@@ -16,17 +16,17 @@ two class weights; their difference is the complementary gap. (Verified: the arg
 plain PyMatching on every shot.)
 
 We then compare THREE escalation policies on surface d=5, identical fast decoder and shots:
-  - confidence : |p_fast - 0.5|          (free — reuses the fast decoder's own output)
-  - referee    : a Conv3d trained to predict "fast decoder erred" (the learned referee)
-  - mwpm_gap   : -complementary_gap      (small gap escalates first)
+ - confidence : |p_fast - 0.5| (free, reuses the fast decoder's own output)
+ - referee : a Conv3d trained to predict "fast decoder erred" (the learned referee)
+ - mwpm_gap : -complementary_gap (small gap escalates first)
 reporting ROC-AUC at ranking the fast decoder's errors and the escalation LER curve for each.
 
-Honest accounting caveat: the gap costs TWO augmented MWPM decodes per shot, on every shot — so as
+Accounting caveat: the gap costs TWO augmented MWPM decodes per shot, on every shot, so as
 a *gate* it is self-defeating (you would already have MWPM's answer). Its role here is as the
-ranking-quality baseline Dentelski compares against, not a cheap gate. We report its per-shot cost
+ranking-quality baseline Dentelski compares against rather than a cheap gate. We report its per-shot cost
 so the reader sees this.
 
-Run:  OMP_NUM_THREADS=4 python -m src.mwpm_gap
+Run: OMP_NUM_THREADS=4 python -m src.mwpm_gap
 """
 from __future__ import annotations
 import json
@@ -51,9 +51,9 @@ os.makedirs(RESULTS, exist_ok=True)
 
 def build_gap_matching(circuit):
     """Return (aug_matching, num_detectors). The augmented graph promotes the single logical
-    observable to detector node index `num_detectors`, so decoding [syndrome, b] yields the best
-    correction in logical class b. Valid only when every observable-flipping edge is a boundary
-    edge (true for rotated_memory_z with decompose_errors)."""
+ observable to detector node index `num_detectors`, so decoding [syndrome, b] yields the best
+ correction in logical class b. Valid only when every observable-flipping edge is a boundary
+ edge (true for rotated_memory_z with decompose_errors)."""
     dem = detector_error_model(circuit)
     m = pymatching.Matching.from_detector_error_model(dem)
     D = m.num_detectors

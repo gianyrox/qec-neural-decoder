@@ -1,13 +1,13 @@
-"""GPU Conv3d scaling — the focused version. Does a full-size Conv3d (which the CPU couldn't
+"""GPU Conv3d scaling, the focused version. Does a full-size Conv3d (which the CPU couldn't
 train) close the surface-code d=7 frontier, and can we reach d=9?
 
 The GNN was dropped from the GPU sweep: even on GPU my hand-rolled index_add message passing
 is too slow to train at scale (real GNN decoders use optimized sparse kernels), and it
 already underperforms the Conv3d everywhere (FINDINGS §13). So the GPU budget goes to the
-decoder that can actually win. Conv3d standalone + confidence-gated hybrid, circuit-level
+decoder that can win. Conv3d standalone + confidence-gated hybrid, circuit-level
 noise, at d=5/7/9.
 
-Run:  HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.gpu_conv
+Run: HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.gpu_conv
 """
 from __future__ import annotations
 import json

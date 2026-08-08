@@ -1,13 +1,13 @@
-"""Deeper referee experiment: structure-aware escalation on the honest LATENCY frontier.
+"""Deeper referee experiment: structure-aware escalation on the LATENCY frontier.
 
 Fast decoder = Conv3d (a STRONG fast-path, unlike the MVP's weak MLP). Three escalation
 policies (confidence / flat logistic / structure-aware Conv3d referee) are compared on:
-  (a) ROC-AUC at finding the fast decoder's errors,
-  (b) the honest accuracy-vs-latency frontier, where the referee's OWN compute is paid on
-      every shot: honest_latency = fast_cost + referee_cost + escalation x MWPM_cost.
+ (a) ROC-AUC at finding the fast decoder's errors,
+ (b) the accuracy-vs-latency frontier, where the referee's OWN compute is paid on
+ every shot: honest_latency = fast_cost + referee_cost + escalation x MWPM_cost.
 Multi-seed for error bars. Surface d=5, circuit-level noise.
 
-Run:  HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.referee_frontier
+Run: HSA_OVERRIDE_GFX_VERSION=11.0.0 python -m src.referee_frontier
 """
 from __future__ import annotations
 import json
@@ -87,7 +87,7 @@ def run_seed(distance=5, p=0.005, train=80000, reftrain=30000, test=30000, seed=
             pts.append({"frac": f, "ler": round(ler, 5), "lo": ci["lo"], "hi": ci["hi"],
                         "honest_latency_us": round(honest_lat, 4)})
         curves[name] = pts
-    # oracle curve (referee cost 0 — it's an upper bound on ranking quality)
+    # oracle curve (referee cost 0, it's an upper bound on ranking quality)
     curves["oracle"] = [
         {"frac": f, **dict(zip(("ler",), (_hybrid_ler(p_fast_te, oracle_score, ote, mwpm, Xte, f)[0],))),
          "honest_latency_us": round(fast_lat + f * mlat, 4)} for f in fracs]

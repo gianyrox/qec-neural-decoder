@@ -11,24 +11,24 @@ syndromes is MWPM wrong" and flips MWPM's output there.
 
 METHOD (per experiment)
 -----------------------
-  1. Load a real experiment (circuit + real detection_events + real obs_flips_actual).
-  2. Shuffle shots with a fixed seed, split 50/50 train/test.
-  3. MWPM on both splits (from the circuit's decomposed DEM). Baseline = MWPM on test.
-  4. Residual classifier: features = syndrome detection bits (+ MWPM's predicted obs);
-     target on TRAIN = (MWPM_pred != actual_obs), i.e. "is MWPM wrong here". Class
-     imbalance handled with balanced sample weights. Combined predictor =
-     MWPM_pred XOR (residual says MWPM is wrong).
-  5. HONEST threshold: the "flip" probability threshold is tuned on an INNER validation
-     split held out of TRAIN (the model never trained on it and the test set is never
-     touched), then applied unchanged to test. Tuning on the same data the model fit on
-     would reward memorization; the inner split blocks that.
-  6. Score MWPM vs MWPM+residual on test with Wilson CIs; paired bootstrap for
-     P(combined < MWPM). Google's own decoders scored on the identical test shots.
+ 1. Load a real experiment (circuit + real detection_events + real obs_flips_actual).
+ 2. Shuffle shots with a fixed seed, split 50/50 train/test.
+ 3. MWPM on both splits (from the circuit's decomposed DEM). Baseline = MWPM on test.
+ 4. Residual classifier: features = syndrome detection bits (+ MWPM's predicted obs);
+ target on TRAIN = (MWPM_pred != actual_obs), i.e. "is MWPM wrong here". Class
+ imbalance handled with balanced sample weights. Combined predictor =
+ MWPM_pred XOR (residual says MWPM is wrong).
+ 5. Threshold: the "flip" probability threshold is tuned on an INNER validation
+ split held out of TRAIN (the model never trained on it and the test set is never
+ touched), then applied unchanged to test. Tuning on the same data the model fit on
+ would reward memorization; the inner split blocks that.
+ 6. Score MWPM vs MWPM+residual on test with Wilson CIs; paired bootstrap for
+ P(combined < MWPM). Google's own decoders scored on the identical test shots.
 
 Two residual models are reported for every experiment: a linear one (LogisticRegression,
 balanced) and a small tree ensemble (HistGradientBoosting, balanced weights).
 
-Run:  python -m innovations.residual.residual_mvp [/tmp/google_qec] [--experiments d5_r05,d3_r05]
+Run: python -m innovations.residual.residual_mvp [/tmp/google_qec] [--experiments d5_r05,d3_r05]
 Writes innovations/residual/results.json and prints a table.
 """
 from __future__ import annotations
@@ -71,8 +71,8 @@ def _google_pred(folder, name, nobs):
 
 def _combine(mwpm_pred, flip):
     """Combined = MWPM prediction XOR flip. `flip` is a per-shot 0/1 vector; when 1 we
-    flip ALL observables of that shot (surface-code memory has one observable, so this is
-    'flip MWPM's answer on this shot')."""
+ flip ALL observables of that shot (surface-code memory has one observable, so this is
+ 'flip MWPM's answer on this shot')."""
     out = mwpm_pred.copy()
     out[flip.astype(bool)] ^= 1
     return out
@@ -80,8 +80,8 @@ def _combine(mwpm_pred, flip):
 
 def _tune_threshold(p_val, mwpm_val, obs_val):
     """Pick the flip-probability threshold minimizing combined LER on a validation split
-    the model never trained on. Returns (best_threshold, best_val_ler). 1.01 => never flip
-    (safe fallback to plain MWPM)."""
+ the model never trained on. Returns (best_threshold, best_val_ler). 1.01 => never flip
+ (safe fallback to plain MWPM)."""
     base = logical_error_rate(mwpm_val, obs_val)
     best_thr, best = 1.01, base
     cand = np.unique(np.round(np.quantile(p_val, np.linspace(0.50, 0.999, 60)), 4))
@@ -104,8 +104,8 @@ def _make_model(kind, seed):
 
 
 def _fit_residual(kind, Xtr, ytr, seed):
-    """Fit with an inner train/val split so the flip-threshold can be tuned honestly.
-    Returns (model, p_val, val_idx-relative mwpm/obs handled by caller via returned val mask)."""
+    """Fit with an inner train/val split so the flip-threshold can be tuned.
+ Returns (model, p_val, val_idx-relative mwpm/obs handled by caller via returned val mask)."""
     rng = np.random.default_rng(seed + 100)
     perm = rng.permutation(len(ytr))
     n_in = int(len(ytr) * 0.75)

@@ -1,25 +1,25 @@
-"""Neural decoder + a confidence-gated hybrid, kept deliberately small and honest.
+"""Neural decoder + a confidence-gated hybrid, kept deliberately small and.
 
 NEURAL DECODER
 --------------
 A syndrome is a binary vector; the label is the observable flip (binary for the
 repetition code). Decoding is therefore a plain supervised classification: learn
 P(logical flip | syndrome). We use a small multilayer perceptron (sklearn
-`MLPClassifier`) — no GPU, no heavy framework — trained on Stim-sampled shots. This is
+`MLPClassifier`), no GPU, no heavy framework, trained on Stim-sampled shots. This is
 the simplest neural decoder; the point is not to beat the fancy GNNs on accuracy but to
-put a *learned* decoder on the same accuracy-vs-latency axes as MWPM, honestly.
+put a *learned* decoder on the same accuracy-vs-latency axes as MWPM.
 
 Key property for the trilemma: once trained, an MLP's inference is a couple of dense
 matrix multiplies whose cost depends on the network size, **not** on growing a matching
-graph — so its latency is roughly flat in code distance, where MWPM's grows. Whether that
-flat cost is actually *below* the 1 µs budget is the empirical question this measures.
+graph, so its latency is roughly flat in code distance, where MWPM's grows. Whether that
+flat cost is *below* the 1 µs budget is the empirical question this measures.
 
 CONFIDENCE-GATED HYBRID
 -----------------------
 The field's current answer to "accurate but too slow": run the fast neural decoder on
 every syndrome, but when it is *unsure* (predicted probability near 0.5) escalate that
 shot to the slow, accurate MWPM decoder. Most syndromes are easy, so only a few percent
-escalate — you keep near-neural latency with near-MWPM accuracy. We implement it in a few
+escalate, you keep near-neural latency with near-MWPM accuracy. We implement it in a few
 lines and measure exactly what fraction escalates and what it buys (cf. arXiv:2607.05814).
 """
 from __future__ import annotations
@@ -30,10 +30,10 @@ from sklearn.neural_network import MLPClassifier
 
 class NeuralDecoder:
     """Small MLP mapping syndrome -> observable flip. Single-observable (repetition
-    code) for now; multi-observable is a straightforward extension."""
+ code) for now; multi-observable is a straightforward extension."""
 
     def __init__(self, hidden=(256, 256), seed=0, max_iter=400):
-        # early_stopping holds out 10% and stops when validation stops improving —
+        # early_stopping holds out 10% and stops when validation stops improving, 
         # trains to convergence instead of a fixed cap, and guards against overfit.
         self.clf = MLPClassifier(hidden_layer_sizes=hidden, random_state=seed,
                                  max_iter=max_iter, early_stopping=True,
@@ -67,8 +67,8 @@ class NeuralDecoder:
 class HybridDecoder:
     """Confidence-gated: neural fast-path, escalate low-confidence shots to MWPM.
 
-    `confidence_threshold` is on |p - 0.5| * 2 (0 = coin-flip, 1 = certain). A shot is
-    escalated when the neural decoder's confidence is below the threshold.
+ `confidence_threshold` is on |p - 0.5| * 2 (0 = coin-flip, 1 = certain). A shot is
+ escalated when the neural decoder's confidence is below the threshold.
     """
 
     def __init__(self, neural: NeuralDecoder, mwpm, confidence_threshold=0.9):

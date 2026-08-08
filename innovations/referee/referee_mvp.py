@@ -8,7 +8,7 @@ escalate is the fast decoder's OWN confidence: escalate the shots where the
 predicted probability sits closest to 0.5. But that confidence is poorly
 calibrated -- being unsure is not the same as being wrong.
 
-We test whether a dedicated REFEREE -- trained specifically to predict "will the
+We test whether a dedicated REFEREE -- trained to predict "will the
 fast decoder make a logical error on this shot?" -- escalates smarter. At a fixed
 escalation budget, does the referee catch more of the fast decoder's actual
 errors (higher recall) and thus give a lower hybrid logical-error rate?
@@ -16,24 +16,24 @@ errors (higher recall) and thus give a lower hybrid logical-error rate?
 PIPELINE
 --------
 1. Surface code d=5, circuit-level noise, p=0.005. Three disjoint seed splits:
-   ~60k train (fast decoder), ~20k referee-train, ~20k test.
+ ~60k train (fast decoder), ~20k referee-train, ~20k test.
 2. Fast decoder = sklearn MLP (src.neural.NeuralDecoder). Train on the 60k.
 3. On the 20k referee-train set, label each shot with whether the fast decoder
-   erred (pred != observable). Train the referee on
-   [syndrome bits, p_fast, |p_fast - 0.5|] -> "fast errs".
-   Two referee variants (the confidence signal is an INPUT to both, so a fair
-   referee should at worst tie confidence):
-     - MLP   : StandardScaler + MLPClassifier (nonlinear).
-     - LOGIT : StandardScaler + LogisticRegression(class_weight="balanced")
-               (handles the ~13% error base rate explicitly).
+ erred (pred != observable). Train the referee on
+ [syndrome bits, p_fast, |p_fast - 0.5|] -> "fast errs".
+ Two referee variants (the confidence signal is an INPUT to both, so a fair
+ referee should at worst tie confidence):
+ - MLP : StandardScaler + MLPClassifier (nonlinear).
+ - LOGIT : StandardScaler + LogisticRegression(class_weight="balanced")
+ (handles the ~13% error base rate explicitly).
 4. On the 20k test set, compare escalation policies at budgets
-   {0,2,5,10,20,40}%: (a) confidence (smallest |p_fast-0.5|), (b) referee
-   (highest "will err" score). Escalated shots take MWPM's prediction.
-   Report hybrid LER + 95% Wilson CI, error-recall, ranking AUC, and an oracle
-   (perfect-referee) recall bound.
+ {0,2,5,10,20,40}%: (a) confidence (smallest |p_fast-0.5|), (b) referee
+ (highest "will err" score). Escalated shots take MWPM's prediction.
+ Report hybrid LER + 95% Wilson CI, error-recall, ranking AUC, and an oracle
+ (perfect-referee) recall bound.
 
 Writes frontier.png + prints the tables. Run from repo root with the venv active:
-    python -u innovations/referee/referee_mvp.py
+ python -u innovations/referee/referee_mvp.py
 """
 from __future__ import annotations
 import os
@@ -74,16 +74,16 @@ OUT_PNG = os.path.join(_HERE, "frontier.png")
 
 def referee_features(det: np.ndarray, p_fast: np.ndarray) -> np.ndarray:
     """Referee input = syndrome bits + fast-decoder probability + its (un)certainty
-    |p-0.5|. Handing the referee the confidence signal means it can at worst recover
-    the confidence policy and at best improve on it with syndrome structure."""
+ |p-0.5|. Handing the referee the confidence signal means it can at worst recover
+ the confidence policy and at best improve on it with syndrome structure."""
     extra = np.column_stack([p_fast, np.abs(p_fast - 0.5)])
     return np.hstack([det.astype(np.float64), extra])
 
 
 def hybrid_ci_recall(fast_pred, mwpm_pred, obs, escalate_mask, fast_err_mask):
     """Hybrid: escalated shots take MWPM, the rest keep the fast decoder.
-    Returns (ci_dict, recall, caught) where recall = fraction of the fast
-    decoder's original errors that fall inside the escalated set."""
+ Returns (ci_dict, recall, caught) where recall = fraction of the fast
+ decoder's original errors that fall inside the escalated set."""
     hybrid = fast_pred.copy()
     hybrid[escalate_mask] = mwpm_pred[escalate_mask]
     ci = ler_ci(hybrid, obs)

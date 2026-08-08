@@ -1,9 +1,9 @@
-# GPU environment (Python 3.11, AMD ROCm 6.2) — torch decoders (CNN/ConvGRU/Conv3d/GNN/Transformer)
-# install torch first:  pip install --index-url https://download.pytorch.org/whl/rocm6.2 torch
-# consumer RDNA3 (gfx1102) needs env var:  HSA_OVERRIDE_GFX_VERSION=11.0.0
-torch==2.5.1+rocm6.2
-stim==1.16.0
+# GPU environment, torch decoders
+# install torch first: pip install --index-url https://download.pytorch.org/whl/rocm6.2 torch
+# consumer RDNA3 needs env var: HSA_OVERRIDE_GFX_VERSION=11.0.0
+Torch==2.5.1+rocm6.2
+Stim==1.16.0
 PyMatching==2.4.0
-numpy
-scikit-learn
-matplotlib
+Numpy
+Scikit-learn
+Matplotlib

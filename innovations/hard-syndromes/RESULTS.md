@@ -46,10 +46,10 @@ Read: how close `logistic_features` (a handful of interpretable scalars) gets to
 
 Of **3,232** fast-decoder logical errors:
 
-- **Intrinsic (MWPM also wrong):** 239 = **7.4%** [6.5%, 8.3%] 95% Wilson CI. An exact decoder cannot help these -- the syndrome is genuinely ambiguous.
+- **Intrinsic (MWPM also wrong):** 239 = **7.4%** [6.5%, 8.3%] 95% Wilson CI. An exact decoder cannot help these -- the syndrome is ambiguous.
 - **Fixable (MWPM right):** 2,993 = **92.6%** [91.7%, 93.5%] 95% Wilson CI. A confidence-gated hybrid that escalates these to MWPM recovers them -- this is the ceiling on what escalation can buy.
 
-### Conditional error rates (Wilson CIs)
+### Conditional error rates
 
 | condition | rate | 95% CI |
 |---|---|---|
@@ -58,7 +58,7 @@ Of **3,232** fast-decoder logical errors:
 
 ## How to go deeper
 
-- **Escalate on the fixable tail:** confirm that gating on low `net_confidence` (or a threshold on syndrome weight / spatial spread) actually captures the MWPM-right errors, and measure the realized hybrid LER + escalation fraction.
+- **Escalate on the fixable tail:** confirm that gating on low `net_confidence` (or a threshold on syndrome weight / spatial spread) captures the MWPM-right errors, and measure the realized hybrid LER + escalation fraction.
 - **2-D locality:** these features flatten (x,y); a Conv3d over the true (x,y,time) lattice may separate WRONG/RIGHT better and shrink the fixable gap.
 - **Per-region analysis:** map errors to lattice location (boundary vs bulk plaquettes) to see if the net's gap is spatially concentrated.
 - **Scale:** repeat at d=7 and several p to see whether the intrinsic/fixable split is stable or shifts with distance and noise strength.

@@ -1,6 +1,6 @@
-matplotlib==3.11.0
-numpy==2.5.1
+Matplotlib==3.11.0
+Numpy==2.5.1
 PyMatching==2.4.0
-scikit-learn==1.9.0
-stim==1.16.0
-torch==2.13.0+cpu
+Scikit-learn==1.9.0
+Stim==1.16.0
+Torch==2.13.0+cpu
