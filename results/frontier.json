@@ -9,24 +9,24 @@
     {
       "decoder": "MWPM",
       "logical_error_rate": 0.01395,
-      "latency_us_per_shot": 1.886
+      "latency_us_per_shot": 1.789
     },
     {
       "decoder": "neural (MLP)",
-      "logical_error_rate": 0.1044,
-      "latency_us_per_shot": 0.967
+      "logical_error_rate": 0.11405,
+      "latency_us_per_shot": 2.208
     },
     {
       "decoder": "lookup",
       "logical_error_rate": 0.2422,
-      "latency_us_per_shot": 1.413,
+      "latency_us_per_shot": 1.039,
       "table_size": 58738
     },
     {
       "decoder": "hybrid",
-      "logical_error_rate": 0.0242,
-      "latency_us_per_shot": 1.967,
-      "escalation_rate": 0.3377
+      "logical_error_rate": 0.0331,
+      "latency_us_per_shot": 2.767,
+      "escalation_rate": 0.3109
     }
   ]
 }

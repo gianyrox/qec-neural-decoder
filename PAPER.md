@@ -27,8 +27,9 @@ transformer with global self-attention decodes more accurately than a convolutio
 At distance five (paired bootstrap P = 1.000), but a fixed compact transformer loses that
 advantage at distance seven (P = 0.000) while its attention latency grows quadratically past
 150× the budget, the architectural gain is size- and data-dependent, and expressiveness does
-Not move latency. We validate the full pipeline on Google's real Sycamore experimental
-syndromes, where our MWPM implementation reproduces Google's own decoder to the digit. All
+Not move latency. We check the full pipeline against Google's public Sycamore experimental
+syndromes, where our MWPM implementation matches Google's reported PyMatching logical-error
+rates on that released data. All
 logical-error-rate estimates are reported with Wilson confidence intervals, and decoder
 comparisons with paired-bootstrap significance tests.
 
@@ -72,8 +73,8 @@ This paper maps that trade-off explicitly. Contributions:
 4. **A surface-code result and the d=7 wall** (§4.4-4.6): an exact 3D-lattice decoder recovers
  MWPM accuracy where a flattened one cannot; a GPU scaling study shows distance seven is an
  architectural limit rather than a compute one.
-5. **Validation on real hardware** (§4.7): on Google's Sycamore d=3/d=5 syndromes our MWPM
- reproduces Google's own pymatching to the digit, and Google's advanced decoders beat plain
+5. **Checked against real hardware data** (§4.7): on Google's public Sycamore d=3/d=5 syndromes our MWPM
+ matches Google's reported PyMatching logical-error rates, and Google's advanced decoders beat plain
  matching there, the real-noise advantage that motivates learned decoders.
 6. **Cost-aware routing between fast and exact decoders** (§6): four decoder patterns, a
  fixable-vs-intrinsic error diagnostic, a decoupled learned escalation referee, a
@@ -284,9 +285,9 @@ Hardware rather than more epochs.
 
 ### 4.7 Real hardware, Google Sycamore
 
-We decode the actual detection events from Google's 2023 surface-code experiment (Zenodo
-6804040): real d=3 and d=5 memory runs on Sycamore, 50,000 shots each. Our MWPM reproduces
-Google's own pymatching **to the digit** on every experiment:
+We decode the public detection events from Google's 2023 surface-code experiment (Zenodo
+6804040): real d=3 and d=5 memory runs on Sycamore, 50,000 shots each. Our MWPM matches
+Google's reported PyMatching logical-error rates on every experiment:
 
 | experiment | detectors | our MWPM | Google pymatching | Google tensor-net |
 |---|---|---|---|---|
@@ -529,8 +530,8 @@ Union-Find is compiled and measured. A self-attention transformer decodes better
 convolution at distance five but loses that edge at distance seven and never fits the latency
 budget. Each is a published idea; each fails a specific test, and we report the failure.
 What survives is solid: the threshold physics (p_th = 0.64% ± 0.03%, ν = 1.20 ± 0.02 from a proper
-scaling collapse), the real-hardware validation (our MWPM reproduces Google's pymatching to the
-digit on Sycamore data), and the candid bottom line that our decoders **match but do not beat
+scaling collapse), the check against real-hardware data (our MWPM matches Google's reported
+PyMatching logical-error rates on public Sycamore data), and the candid bottom line that our decoders **match but do not beat
 MWPM**, with an accurate real-time decoder at d ≥ 5 still open. The contribution is the
 benchmark and the two quantifications it enables. We claim no new decoder, and no budget-fitting
 Claim that fails to withstand scrutiny.

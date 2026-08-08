@@ -6,48 +6,48 @@
   "fastpath": "convgru",
   "mwpm": {
     "ler": 0.01395,
-    "latency_us": 1.7722
+    "latency_us": 1.8493
   },
   "cnn_alone": {
-    "ler": 0.0619,
+    "ler": 0.06135,
     "latency_us": 0.5044
   },
   "hybrid_sweep": [
     {
       "threshold": 0.6,
-      "logical_error_rate": 0.03465,
-      "escalation": 0.0796,
-      "honest_latency_us": 0.6456
+      "logical_error_rate": 0.03495,
+      "escalation": 0.0809,
+      "honest_latency_us": 0.6541
     },
     {
       "threshold": 0.7,
       "logical_error_rate": 0.0313,
-      "escalation": 0.0992,
-      "honest_latency_us": 0.6802
+      "escalation": 0.0999,
+      "honest_latency_us": 0.6892
     },
     {
       "threshold": 0.8,
-      "logical_error_rate": 0.02685,
-      "escalation": 0.125,
-      "honest_latency_us": 0.7259
+      "logical_error_rate": 0.0277,
+      "escalation": 0.1254,
+      "honest_latency_us": 0.7364
     },
     {
       "threshold": 0.9,
-      "logical_error_rate": 0.02215,
-      "escalation": 0.1671,
-      "honest_latency_us": 0.8005
+      "logical_error_rate": 0.02245,
+      "escalation": 0.1706,
+      "honest_latency_us": 0.82
     },
     {
       "threshold": 0.95,
-      "logical_error_rate": 0.0188,
-      "escalation": 0.2107,
-      "honest_latency_us": 0.8778
+      "logical_error_rate": 0.01875,
+      "escalation": 0.2152,
+      "honest_latency_us": 0.9024
     },
     {
       "threshold": 0.99,
-      "logical_error_rate": 0.01645,
-      "escalation": 0.3167,
-      "honest_latency_us": 1.0658
+      "logical_error_rate": 0.01585,
+      "escalation": 0.3311,
+      "honest_latency_us": 1.1167
     }
   ]
 }

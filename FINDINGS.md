@@ -315,7 +315,16 @@ Reference: **MWPM** 0.014 @ 1.77 µs (over budget) · **ConvGRU alone** 0.062 @ 
 Budget**, vs the CNN-hybrid's best under-budget point of 0.032 @ 0.997 µs (§7). Same budget,
 **1.7× more accurate and lower latency**, because the stronger fast-path escalates ~21%
 Instead of leaning on MWPM. Turn the threshold to 0.99 and it hits 0.0164, within a hair of
-MWPM's 0.014, at 1.07 µs. **The better the fast-path, the further right you can push before
+MWPM's 0.014, at 1.07 µs.
+
+**Caveat (added on review, not yet re-tested):** this result uses the same
+single-seed, phenomenological-noise, batched-MWPM-latency methodology that
+§18's hardening pass showed does not hold for the surface-code claim in §11.
+This repetition-code result has not itself been re-run under circuit-level
+noise, multiple seeds, and single-shot MWPM latency. Treat "inside the 1 µs
+budget" here as unaudited pending that re-test rather than as a hardened result.
+
+**The better the fast-path, the further right you can push before
 paying MWPM's latency**, and the ConvGRU fast-path buys a real accurate-and-real-time point.
 That is the trilemma navigated, one step better than §7.
 
@@ -466,7 +475,7 @@ Google's 2023 experiment *"Suppressing quantum errors by scaling a surface code 
 qubit"* (Nature 614; data: Zenodo 6804040), real d=3 and d=5 surface-code memory runs on
 the Sycamore processor, 50,000 shots each. `python -m src.hardware <folder>`.
 
-**Validation, the pipeline reproduces Google's own decoder exactly on real data:**
+**Checked against real data: our MWPM matches Google's reported PyMatching logical-error rates on public Sycamore syndromes:**
 
 | experiment (real Sycamore) | dets | my MWPM | Google pymatching | Google corr-match | Google tensor-net |
 |---|---|---|---|---|---|
@@ -709,9 +718,9 @@ methodology rejecting our own optimistic claim, the paper (`PAPER.md` abstract, 
  encodings + edge weights are added, and even then it does not beat the tuned Conv3d or
  close d=7, the field's GNN decoders need scale and engineering a small CPU reference
  can't reach. The architecture is right; the toy implementation isn't.
-15. **The pipeline is correct on REAL hardware.** On Google's Sycamore d=3/d=5 syndromes, our
- MWPM reproduces Google's own pymatching to the digit. Google's correlated-matching and
- tensor-network beat plain matching on the real shots, proof the real-noise advantage
+15. **Checked against real hardware data.** On Google's public Sycamore d=3/d=5 syndromes, our
+ MWPM matches Google's reported PyMatching logical-error rates. Google's correlated-matching and
+ tensor-network beat plain matching on the real shots, evidence for the real-noise advantage
  exists, while a plain MLP matches MWPM only at low rounds. Capturing the real-data
  advantage needs the sophisticated decoders. A vanilla net will not do it.
 16. **The d=7 wall is architectural.** Compute is not the limit. Given a real GPU (RX 7600, ROCm), a

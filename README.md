@@ -14,13 +14,13 @@ On the repetition code at distance 7 (`p=0.05`), a **confidence-gated ConvGRU-hy
 
 ![The decoder trilemma: MWPM is accurate but over the 1µs budget; the ConvGRU-hybrid traces a frontier with a point inside the budget.](results/hybrid_frontier_repetition_convgru.png)
 
-**Logical error 0.019 at 0.88 µs, inside the ~1 µs real-time budget**, approaching MWPM's 0.014 while MWPM itself needs 1.77 µs (over budget). The fast net handles ~79% of syndromes; only the hard ~21% pay MWPM's cost.
+**Logical error 0.019 at 0.88 µs, inside the ~1 µs real-time budget**, approaching MWPM's 0.014 while MWPM itself needs 1.77 µs (over budget). The fast net handles ~79% of syndromes; only the hard ~21% pay MWPM's cost. **This specific number uses single-seed, phenomenological-noise, batched-MWPM-latency conditions and has not been re-run under the harder conditions (circuit-level noise, multiple seeds, single-shot MWPM latency) that overturned the similar surface-code claim below** ([FINDINGS §10 caveat](FINDINGS.md#10-the-new-headline)); treat it as unaudited rather than hardened.
 
 | what | result |
 |---|---|
 | MWPM baseline (rep d=7) | LER 0.014 @ **1.77 µs** (over the 1 µs budget) |
 | Best single learned decoder (ConvGRU) | LER 0.065 @ **0.50 µs** (under budget) |
-| **ConvGRU-hybrid (headline, repetition code)** | **LER 0.019 @ 0.88 µs, under budget, 1.7× better than a CNN-hybrid** |
+| ConvGRU-hybrid (headline, repetition code), single-seed/phenomenological/batched-MWPM, not yet hardened | LER 0.019 @ 0.88 µs, under budget under those conditions, 1.7x better than a CNN-hybrid |
 | Surface code (2D), Conv3d-hybrid, single-seed/phenomenological/batched-MWPM | LER 0.0063 @ 0.974 µs at d=5, inside budget under those conditions |
 | **Same surface-code hybrid, hardened (circuit-level noise, 5 seeds, single-shot MWPM)** | **recovers MWPM accuracy (0.016 vs 0.014) but its operating point is 1.4-3× over budget; "inside the budget" at d≥5 does not hold** ([§18](FINDINGS.md#18-hardening-corrections-that-supersede-earlier-headline-claims)) |
 | Real Sycamore hardware | our MWPM implementation matches PyMatching's decode output to the digit on Google's public d=3/d=5 Sycamore syndrome data (Zenodo 6804040): a reproduction against released data, run outside Google's live hardware-control system |
