@@ -2,7 +2,7 @@
 
 Inside the trilemma.
 
-**Can a machine-learned decoder be accurate *and* fast enough for real-time quantum error correction?** A QEC decoder has to turn each round of syndrome measurements into a correction inside the **~1 µs** the hardware takes to produce the next round, fall behind and the syndrome backlog grows without bound (Terhal's backlog problem). Minimum-weight perfect matching (MWPM) is the standard exact-graph-matching decoder: accurate, but its latency grows past the budget as the code scales. This project builds a ladder of learned decoders, measures them against MWPM with an **latency methodology**, and finds a decoder that is both accurate and inside the real-time budget.
+**Can a machine-learned decoder be accurate *and* fast enough for real-time quantum error correction?** A QEC decoder has to turn each round of syndrome measurements into a correction inside the **~1 µs** the hardware takes to produce the next round, fall behind and the syndrome backlog grows without bound (Terhal's backlog problem). Minimum-weight perfect matching (MWPM) is the standard exact-graph-matching decoder: accurate, but its latency grows past the budget as the code scales. This project builds a ladder of learned decoders, measures them against MWPM with a **latency methodology**, and finds a decoder that is both accurate and inside the real-time budget.
 
 *Python · Stim · PyMatching · PyTorch · scikit-learn. Repetition code and the rotated surface code. No hardware-deployment claims, see [limits](#limits). Development history and AI-assistance disclosure: [`AI_USE.md`](AI_USE.md).*
 
